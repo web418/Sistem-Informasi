@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APLIKASI PGBP MONITORING IURAN WAJIB</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        primary: { DEFAULT: '#0f172a', light: '#1e293b', dark: '#020617' },
+                        gold: { DEFAULT: '#f59e0b', light: '#fbbf24', dark: '#d97706' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        body { font-family: 'Inter', sans-serif; background: #f8fafc; }
+        .chart-container { position: relative; height: 100%; width: 100%; min-height: 220px; }
+        .sidebar-link.active { background: #1e293b; color: #f59e0b; border-left: 4px solid #f59e0b; font-weight: 600; }
+        .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .modal-scroll { max-height: 90vh; overflow-y: auto; }
+        .autocomplete-wrap { position: relative; }
+        .autocomplete-list { position: absolute; z-index: 60; width: 100%; max-height: 200px; overflow-y: auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; margin-top: 4px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); }
+        .autocomplete-item { padding: 8px 12px; cursor: pointer; font-size: 13px; color: #1e293b; }
+        .autocomplete-item:hover { background: #f1f5f9; color: #0f172a; }
+
+        /* KEYFRAME ANIMATIONS & STYLING */
+        @keyframes floatLogo {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(1deg); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 25px rgba(245, 158, 11, 0.4), inset 0 0 15px rgba(245, 158, 11, 0.2); }
+            50% { box-shadow: 0 0 45px rgba(245, 158, 11, 0.7), inset 0 0 25px rgba(245, 158, 11, 0.4); }
+        }
+        @keyframes waveFloat {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-20px, 15px) scale(1.08); }
+            100% { transform: translate(0, 0) scale(1); }
+        }
+        @keyframes particleRise {
+            0% { transform: translateY(0) scale(0.8); opacity: 0.3; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-100px) scale(1.2); opacity: 0; }
+        }
+        .animate-float-logo { animation: floatLogo 6s ease-in-out infinite; }
+        .animate-pulse-glow { animation: pulseGlow 4s ease-in-out infinite; }
+        .animate-wave-bg { animation: waveFloat 12s ease-in-out infinite; }
+        .bg-cross-pattern {
+            background-image: radial-gradient(rgba(245, 158, 11, 0.15) 1px, transparent 1px), radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+        }
+        .login-card-glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(245, 158, 11, 0.25);
+        }
+    </style>
+</head>
+
+<body class="bg-[#F4F7FB] text-slate-800 antialiased h-screen w-screen overflow-hidden">
+
+    <div id="app" class="h-full w-full relative overflow-hidden">
+
+        <!-- PAGE: LOGIN -->
+        <div id="page-login" class="flex h-full w-full">
+            <div class="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[#020617] via-[#0A2540] to-[#1e293b] text-white flex-col justify-center items-center p-12 relative overflow-hidden bg-cross-pattern">
+                <!-- Glowing animated backdrop Orbs -->
+                <div class="absolute -top-20 -left-20 w-96 h-96 bg-amber-500/20 rounded-full blur-3xl animate-wave-bg"></div>
+                <div class="absolute -bottom-20 -right-20 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl animate-wave-bg" style="animation-delay: -5s;"></div>
+                
+                <div class="z-10 text-center flex flex-col items-center max-w-lg">
+                    <div class="w-36 h-36 rounded-full bg-gradient-to-br from-amber-400 via-amber-500 to-amber-600 border-4 border-amber-300/40 flex items-center justify-center shadow-2xl mb-6 overflow-hidden animate-float-logo animate-pulse-glow relative group">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTwW95EoyAuLIQcvO9vAjAcHMII7OCADbgLXQmvzaDBEmKvOd42dcaS7aWU&s=10" alt="Logo PGBP" class="w-4/5 h-4/5 object-contain transition-transform duration-500 group-hover:scale-110" />
+                    </div>
+                    
+                    <span class="inline-block px-3 py-1 bg-amber-500/10 border border-amber-500/30 text-amber-300 rounded-full text-xs font-semibold uppercase tracking-widest mb-3">
+                        <i class="fa-solid fa-cross mr-1"></i> Persekutuan Gereja-Gereja Baptis Papua
+                    </span>
+                    <h1 class="text-3xl font-extrabold text-gold tracking-wider mb-2">BADAN PENGURUS PGBP</h1>
+                    <p class="text-sm font-medium leading-relaxed text-slate-300">SISTEM MONITORING IURAN WAJIB & REKAPITULASI LAPORAN KEUANGAN NASIONAL</p>
+                    
+                    <div class="mt-8 grid grid-cols-2 gap-3 text-xs text-slate-200 w-full text-left">
+                        <div class="p-3 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm flex items-center space-x-2">
+                            <i class="fa-solid fa-file-pdf text-amber-400 text-lg"></i>
+                            <div>
+                                <p class="font-bold text-white">Cetak Kop Resmi</p>
+                                <p class="text-[10px] text-slate-400">PDF & Excel otomatis</p>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm flex items-center space-x-2">
+                            <i class="fa-solid fa-cloud-arrow-up text-amber-400 text-lg"></i>
+                            <div>
+                                <p class="font-bold text-white">Integrasi Cloud Drive</p>
+                                <p class="text-[10px] text-slate-400">Bukti transfer terpusat</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-xs text-gold/90 font-semibold uppercase justify-center">
+                        <span class="flex items-center"><i class="fa-solid fa-shield-halved mr-1.5 text-amber-400"></i> Terdaftar Kemenag RI No: 233</span>
+                        <span class="flex items-center"><i class="fa-solid fa-church mr-1.5 text-amber-400"></i> Wilayah & Jemaat Sync</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-full lg:w-1/2 flex items-center justify-center bg-gradient-to-br from-slate-100 via-slate-50 to-blue-50/30 p-6 sm:p-12 relative overflow-y-auto">
+                <div class="w-full max-w-md login-card-glass p-8 rounded-3xl shadow-2xl transition-all duration-300">
+                    <div class="text-center mb-8">
+                        <div class="lg:hidden w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 border-2 border-white flex items-center justify-center shadow-lg overflow-hidden">
+                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTwW95EoyAuLIQcvO9vAjAcHMII7OCADbgLXQmvzaDBEmKvOd42dcaS7aWU&s=10" alt="Logo PGBP" class="w-4/5 h-4/5 object-contain" />
+                        </div>
+                        <h2 class="text-2xl font-black text-[#0A2540] mb-1">Masuk ke Sistem</h2>
+                        <p class="text-xs text-slate-500">Monitoring Iuran Wajib PGBP Papua</p>
+                    </div>
+
+                    <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Email / Username</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fa-solid fa-user-shield"></i></span>
+                                <input type="text" id="login-input-user" required class="block w-full pl-10 pr-4 py-3 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-white" placeholder="admin@pgbp.org">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fa-solid fa-key"></i></span>
+                                <input type="password" id="login-input-pass" required class="block w-full pl-10 pr-12 py-3 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-white" placeholder="••••••••">
+                                <button type="button" onclick="togglePassVisibility('login-input-pass')" class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-600">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="submit" id="btn-login-submit" class="w-full py-3.5 px-4 bg-gradient-to-r from-[#0A2540] to-[#1e293b] hover:from-[#173A63] hover:to-[#0A2540] text-gold font-bold rounded-xl shadow-xl transition-all duration-300 text-sm flex items-center justify-center space-x-2 transform active:scale-98">
+                            <span>MASUK DASHBOARD</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </form>
+
+                    <div class="mt-6 text-center text-xs text-slate-600">
+                        Belum punya akun Admin Wilayah? <a href="#" onclick="showPage('register')" class="text-amber-600 font-bold hover:underline">Daftar Akun Wilayah</a>
+                    </div>
+                    <div class="mt-4 text-center text-xs text-slate-600 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3">
+                        <span class="font-bold text-[#0A2540]">Demo Admin Pusat:</span> <br><code class="text-amber-700 bg-amber-100/80 px-1.5 py-0.5 rounded font-mono">admin@pgbp.org</code> / <code class="text-amber-700 bg-amber-100/80 px-1.5 py-0.5 rounded font-mono">PGBP@Admin2026!</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE: REGISTER -->
+        <div id="page-register" class="hidden h-full w-full overflow-y-auto bg-[#F4F7FB] p-4 sm:p-8">
+            <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+                <div class="bg-[#0A2540] text-white p-6 flex justify-between items-center border-b border-gold/30">
+                    <div class="flex items-center space-x-3">
+                        <i class="fa-solid fa-anchor text-gold text-2xl"></i>
+                        <h3 class="text-xl font-bold">Pendaftaran Akun Admin Wilayah</h3>
+                    </div>
+                    <button onclick="showPage('login')" class="text-slate-300 hover:text-white text-sm"><i class="fa-solid fa-arrow-left mr-1"></i> Login</button>
+                </div>
+
+                <form onsubmit="handleRegisterSubmit(event)" class="p-6 sm:p-8 space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Nama Lengkap *</label>
+                            <input type="text" id="reg-nama" required class="w-full px-4 py-2.5 border rounded-lg text-sm" placeholder="Nama Lengkap Penanggung Jawab">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Username *</label>
+                            <input type="text" id="reg-username" required class="w-full px-4 py-2.5 border rounded-lg text-sm" placeholder="username_wilayah">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Email *</label>
+                            <input type="email" id="reg-email" required class="w-full px-4 py-2.5 border rounded-lg text-sm" placeholder="email@domain.org">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">No HP *</label>
+                            <input type="tel" id="reg-phone" required class="w-full px-4 py-2.5 border rounded-lg text-sm" placeholder="08123456789">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Password *</label>
+                            <input type="password" id="reg-password" required class="w-full px-4 py-2.5 border rounded-lg text-sm" placeholder="Min 6 Karakter">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Konfirmasi Password *</label>
+                            <input type="password" id="reg-password2" required class="w-full px-4 py-2.5 border rounded-lg text-sm" placeholder="Ulangi Password">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Wilayah Pelayanan *</label>
+                            <div class="autocomplete-wrap" id="reg-wilayah-wrap">
+                                <input type="text" id="reg-wilayah-input" autocomplete="off" class="w-full px-4 py-2.5 border rounded-lg text-sm" placeholder="🔍 Ketik nama wilayah...">
+                                <input type="hidden" id="reg-wilayah-id">
+                                <div class="autocomplete-list hidden" id="reg-wilayah-list"></div>
+                            </div>
+                            <label class="mt-2 inline-flex items-center text-xs text-blue-600 cursor-pointer" onclick="toggleNewWilayah()">
+                                <input type="checkbox" id="reg-new-wilayah-check" class="mr-1"> + Buat Wilayah Baru
+                            </label>
+                        </div>
+                        <div class="hidden md:col-span-2" id="reg-new-wilayah-box">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-3 rounded-lg border">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Nama Wilayah Baru *</label>
+                                    <input type="text" id="reg-new-wilayah-nama" class="w-full px-4 py-2.5 border rounded-lg text-sm" placeholder="Nama wilayah baru">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Kontak Wilayah</label>
+                                    <input type="text" id="reg-new-wilayah-kontak" class="w-full px-4 py-2.5 border rounded-lg text-sm" placeholder="Kontak wilayah">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Foto Profil (Opsional)</label>
+                            <input type="file" id="reg-avatar-file" accept="image/*" class="w-full text-xs">
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end space-x-3 pt-3">
+                        <button type="button" onclick="showPage('login')" class="px-6 py-2.5 border rounded-lg text-sm">Batal</button>
+                        <button type="submit" id="btn-reg-submit" class="px-8 py-2.5 bg-[#0A2540] text-gold font-bold rounded-lg text-sm shadow">Daftar Sekarang</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- MAIN DASHBOARD LAYOUT -->
+        <div id="layout-dashboard" class="hidden h-full w-full flex bg-[#F4F7FB]">
+
+            <!-- Sidebar -->
+            <aside id="sidebar" class="w-64 bg-[#0A2540] text-white flex flex-col h-full flex-shrink-0 z-20 shadow-2xl transition-all border-r border-white/10">
+                <div class="h-16 flex items-center px-6 border-b border-white/10 justify-between">
+                    <div class="flex items-center space-x-3">
+                        <i class="fa-solid fa-anchor text-gold text-xl"></i>
+                        <div>
+                            <p class="text-lg font-extrabold text-gold">PGBP</p>
+                            <p class="text-[10px] uppercase text-slate-300">Sistem Informasi</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleSidebar()" class="lg:hidden text-slate-300"><i class="fa-solid fa-xmark text-xl"></i></button>
+                </div>
+
+                <div class="p-4 border-b border-white/10">
+                    <div class="flex items-center space-x-3 rounded-2xl bg-white/10 p-3">
+                        <img id="sidebar-user-avatar" src="" class="w-10 h-10 rounded-full object-cover border border-gold bg-slate-200">
+                        <div class="overflow-hidden">
+                            <p id="sidebar-user-nama" class="text-sm font-bold text-white truncate">User</p>
+                            <p id="sidebar-user-role" class="text-xs text-gold truncate">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <nav class="flex-1 overflow-y-auto p-3 space-y-1 text-sm font-medium">
+                    <a href="#" onclick="switchNav('dashboard')" data-nav="dashboard" class="sidebar-link active flex items-center px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white">
+                        <i class="fa-solid fa-chart-pie w-6 text-gold"></i> Dashboard
+                    </a>
+                    <a href="#" onclick="switchNav('wilayah')" data-nav="wilayah" class="sidebar-link hidden role-pusat flex items-center px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white">
+                        <i class="fa-solid fa-map-location-dot w-6 text-gold"></i> Data Wilayah
+                    </a>
+                    <a href="#" onclick="switchNav('pengguna')" data-nav="pengguna" class="sidebar-link hidden role-pusat flex items-center px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white">
+                        <i class="fa-solid fa-users-gear w-6 text-gold"></i> Kelola Pengguna
+                    </a>
+                    <a href="#" onclick="switchNav('jemaat')" data-nav="jemaat" class="sidebar-link flex items-center px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white">
+                        <i class="fa-solid fa-users w-6 text-gold"></i> Data Jemaat
+                    </a>
+                    <a href="#" onclick="switchNav('pelayanan')" data-nav="pelayanan" class="sidebar-link flex items-center px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white">
+                        <i class="fa-solid fa-hands-praying w-6 text-gold"></i> Pelayanan
+                    </a>
+                    <a href="#" onclick="switchNav('pembayaran')" data-nav="pembayaran" class="sidebar-link flex items-center px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white">
+                        <i class="fa-solid fa-wallet w-6 text-gold"></i> Pembayaran Iuran
+                    </a>
+                    <a href="#" onclick="switchNav('iuran')" data-nav="iuran" class="sidebar-link flex items-center px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white">
+                        <i class="fa-solid fa-coins w-6 text-gold"></i> Data Iuran
+                    </a>
+                    <a href="#" onclick="switchNav('pengumuman')" data-nav="pengumuman" class="sidebar-link flex items-center px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white">
+                        <i class="fa-solid fa-bullhorn w-6 text-gold"></i> Pengumuman
+                    </a>
+                    <a href="#" onclick="switchNav('laporan')" data-nav="laporan" class="sidebar-link flex items-center px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white">
+                        <i class="fa-solid fa-file-lines w-6 text-gold"></i> Laporan
+                    </a>
+                    <a href="#" onclick="switchNav('notifikasi')" data-nav="notifikasi" class="sidebar-link flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white">
+                        <div class="flex items-center"><i class="fa-regular fa-bell w-6 text-gold"></i> Notifikasi</div>
+                        <span id="badge-notif-count" class="bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full hidden">0</span>
+                    </a>
+                    <a href="#" onclick="switchNav('log')" data-nav="log" class="sidebar-link hidden role-pusat flex items-center px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white">
+                        <i class="fa-solid fa-clock-rotate-left w-6 text-gold"></i> Log Aktivitas
+                    </a>
+                    <a href="#" onclick="switchNav('profil')" data-nav="profil" class="sidebar-link flex items-center px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white">
+                        <i class="fa-regular fa-user w-6 text-gold"></i> Profil Saya
+                    </a>
+                </nav>
+
+                <div class="p-3 border-t border-white/10">
+                    <button onclick="handleLogout()" class="w-full flex items-center px-3 py-2.5 rounded-lg text-red-400 hover:bg-red-500/10 text-sm font-medium">
+                        <i class="fa-solid fa-arrow-right-from-bracket w-6"></i> Keluar
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <div class="flex-1 flex flex-col h-full overflow-hidden w-full relative">
+                <header class="h-16 bg-white shadow-sm flex items-center justify-between px-4 sm:px-6 z-10">
+                    <div class="flex items-center space-x-3">
+                        <button onclick="toggleSidebar()" class="lg:hidden text-[#0A2540]"><i class="fa-solid fa-bars text-xl"></i></button>
+                        <h1 id="header-title" class="text-lg font-bold text-[#0A2540]">Dashboard Utama</h1>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <span id="header-date" class="text-xs text-slate-500 font-medium hidden sm:block"></span>
+                        <span id="header-user-badge" class="text-xs font-semibold text-[#0A2540] bg-slate-100 px-3 py-1 rounded-full border">User</span>
+                    </div>
+                </header>
+
+                <main class="flex-1 overflow-x-hidden overflow-y-auto p-4 sm:p-6 lg:p-8">
+
+                    <!-- VIEW: DASHBOARD -->
+                    <div id="view-dashboard" class="space-y-6 max-w-7xl mx-auto">
+                        <div class="rounded-3xl border border-slate-200 bg-[#0A2540] p-6 text-white shadow-xl">
+                            <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                                <div>
+                                    <div class="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-gold">
+                                        <i class="fa-solid fa-signal mr-2"></i> Monitoring Real-Time
+                                    </div>
+                                    <h3 class="mt-3 text-2xl font-bold">Ringkasan Operasional PGBP</h3>
+                                    <p class="mt-2 max-w-2xl text-sm text-slate-200">Pantau data jemaat, pembayaran iuran, dan perkembangan wilayah secara terpadu.</p>
+                                </div>
+                                <div class="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur space-y-2">
+                                    <p class="text-[10px] uppercase text-slate-300">Status Hari Ini</p>
+                                    <p id="hero-date" class="text-sm font-semibold text-white"></p>
+                                    <div class="flex items-center gap-2 text-[11px] text-slate-200">
+                                        <span id="dashboard-last-refresh" class="font-medium">Sistem Aktif</span>
+                                        <button type="button" onclick="refreshDashboardData()" class="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] font-semibold text-white hover:bg-white/20">
+                                            <i class="fa-solid fa-rotate-right mr-1"></i> Refresh
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-4">
+                            <div class="rounded-2xl border bg-white p-4 shadow-sm">
+                                <p class="text-[10px] font-bold uppercase text-slate-400">Total Wilayah</p>
+                                <h3 id="stat-wilayah" class="text-2xl font-extrabold text-[#0A2540]">0</h3>
+                            </div>
+                            <div class="rounded-2xl border bg-white p-4 shadow-sm">
+                                <p class="text-[10px] font-bold uppercase text-slate-400">Total Gereja</p>
+                                <h3 id="stat-jemaat" class="text-2xl font-extrabold text-[#0A2540]">0</h3>
+                            </div>
+                            <div class="rounded-2xl border bg-white p-4 shadow-sm">
+                                <p class="text-[10px] font-bold uppercase text-slate-400">Total Jiwa</p>
+                                <h3 id="stat-jiwa" class="text-2xl font-extrabold text-[#0A2540]">0</h3>
+                            </div>
+                            <div class="rounded-2xl border bg-white p-4 shadow-sm">
+                                <p class="text-[10px] font-bold uppercase text-slate-400">Total Pengguna</p>
+                                <h3 id="stat-users" class="text-2xl font-extrabold text-[#0A2540]">0</h3>
+                            </div>
+                            <div class="rounded-2xl border bg-gradient-to-br from-amber-50 to-white p-4 shadow-sm">
+                                <p class="text-[10px] font-bold uppercase text-slate-500">Total Iuran</p>
+                                <h3 id="stat-iuran-total" class="text-xl font-extrabold text-[#0A2540] truncate">Rp 0</h3>
+                            </div>
+                            <div class="rounded-2xl border bg-gradient-to-br from-emerald-50 to-white p-4 shadow-sm">
+                                <p class="text-[10px] font-bold uppercase text-slate-500">Capaian Target</p>
+                                <h3 id="stat-persen" class="text-2xl font-extrabold text-emerald-600">0%</h3>
+                                <div class="mt-2 h-2 rounded-full bg-emerald-100">
+                                    <div id="progress-target-bar" class="h-2 rounded-full bg-emerald-500" style="width:0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            <div class="bg-white p-5 rounded-2xl shadow-lg border lg:col-span-2">
+                                <h4 class="text-sm font-bold text-[#0A2540] mb-4">Grafik Penerimaan Iuran Bulanan</h4>
+                                <div class="chart-container"><canvas id="chart-main-bar"></canvas></div>
+                            </div>
+                            <div class="bg-white p-5 rounded-2xl shadow-lg border">
+                                <h4 class="text-sm font-bold text-[#0A2540] mb-4">Target vs Realisasi</h4>
+                                <div class="chart-container"><canvas id="chart-main-doughnut"></canvas></div>
+                                <p class="text-center text-xs text-slate-500 mt-2">Iuran Bulan Ini: <b id="iuran-bulan-ini" class="text-gold">Rp 0</b></p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div class="bg-white p-5 rounded-2xl shadow-lg border">
+                                <h4 class="text-sm font-bold text-[#0A2540] mb-4">Kontribusi Wilayah</h4>
+                                <div class="chart-container"><canvas id="chart-wilayah"></canvas></div>
+                            </div>
+                            <div class="space-y-6">
+                                <div class="bg-white rounded-2xl shadow-lg border overflow-hidden">
+                                    <div class="p-4 border-b font-bold text-sm text-[#0A2540] bg-slate-50">Pembayaran Terbaru</div>
+                                    <div class="table-wrap">
+                                        <table class="w-full text-xs text-left">
+                                            <thead class="bg-slate-100 text-slate-500 uppercase">
+                                                <tr>
+                                                    <th class="p-3">Jemaat</th>
+                                                    <th class="p-3 text-right">Nominal</th>
+                                                    <th class="p-3 text-center">Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="table-dash-pembayaran" class="divide-y"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VIEW: WILAYAH -->
+                    <div id="view-wilayah" class="hidden space-y-6 max-w-7xl mx-auto">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                            <h3 class="text-lg font-bold text-[#0A2540]">Kelola Data Wilayah Pelayanan</h3>
+                            <div class="flex flex-wrap gap-2">
+                                <input type="text" id="search-wilayah" oninput="renderWilayah()" placeholder="Cari wilayah..." class="px-3 py-2 border rounded-lg text-sm">
+                                <button onclick="openModalWilayah()" class="px-4 py-2 bg-[#0A2540] text-gold font-bold rounded-lg text-xs shadow"><i class="fa-solid fa-plus mr-1"></i> Tambah</button>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                            <div class="table-wrap">
+                                <table class="w-full text-xs text-left">
+                                    <thead class="bg-slate-100 text-slate-600 uppercase font-bold">
+                                        <tr>
+                                            <th class="p-3">Kode</th>
+                                            <th class="p-3">Nama Wilayah</th>
+                                            <th class="p-3">Koordinator</th>
+                                            <th class="p-3">Kontak</th>
+                                            <th class="p-3">Status</th>
+                                            <th class="p-3 text-center">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-wilayah-body" class="divide-y"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VIEW: PENGGUNA -->
+                    <div id="view-pengguna" class="hidden space-y-6 max-w-7xl mx-auto">
+                        <h3 class="text-lg font-bold text-[#0A2540]">Kelola Pengguna & Persetujuan Akun</h3>
+                        <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                            <div class="table-wrap">
+                                <table class="w-full text-xs text-left">
+                                    <thead class="bg-slate-100 text-slate-600 uppercase font-bold">
+                                        <tr>
+                                            <th class="p-3">Nama</th>
+                                            <th class="p-3">Username / Email</th>
+                                            <th class="p-3">Role</th>
+                                            <th class="p-3">Wilayah</th>
+                                            <th class="p-3">Status</th>
+                                            <th class="p-3 text-center">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-pengguna-body" class="divide-y"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VIEW: JEMAAT -->
+                    <div id="view-jemaat" class="hidden space-y-6 max-w-7xl mx-auto">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                            <h3 class="text-lg font-bold text-[#0A2540]">Data Jemaat PGBP</h3>
+                            <div class="flex flex-wrap gap-2 items-center">
+                                <input type="text" id="search-jemaat" oninput="renderJemaat()" placeholder="Cari jemaat..." class="px-3 py-2 border rounded-lg text-sm w-full sm:w-40">
+                                <select id="filter-jem-status" onchange="renderJemaat()" class="px-3 py-2 border rounded-lg text-sm bg-white">
+                                    <option value="">Semua Status</option>
+                                    <option value="Aktif">Aktif</option>
+                                    <option value="Nonaktif">Nonaktif</option>
+                                </select>
+                                <button onclick="openModalJemaat()" class="px-4 py-2 bg-[#0A2540] text-gold font-bold rounded-lg text-xs shadow"><i class="fa-solid fa-plus mr-1"></i> Tambah</button>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                            <div class="table-wrap">
+                                <table class="w-full text-xs text-left">
+                                    <thead class="bg-slate-100 text-slate-600 uppercase font-bold">
+                                        <tr>
+                                            <th class="p-3">Nama Jemaat</th>
+                                            <th class="p-3">Wilayah</th>
+                                            <th class="p-3">Gereja</th>
+                                            <th class="p-3">Jiwa</th>
+                                            <th class="p-3">Kontak</th>
+                                            <th class="p-3 text-center">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-jemaat-body" class="divide-y"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VIEW: PELAYANAN -->
+                    <div id="view-pelayanan" class="hidden space-y-6 max-w-7xl mx-auto">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                            <h3 class="text-lg font-bold text-[#0A2540]">Data Pelayanan</h3>
+                            <button onclick="openModalPelayanan()" class="px-4 py-2 bg-[#0A2540] text-gold font-bold rounded-lg text-xs shadow"><i class="fa-solid fa-plus mr-1"></i> Tambah</button>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                            <div class="table-wrap">
+                                <table class="w-full text-xs text-left">
+                                    <thead class="bg-slate-100 text-slate-600 uppercase font-bold">
+                                        <tr>
+                                            <th class="p-3">Nama</th>
+                                            <th class="p-3">Jenis</th>
+                                            <th class="p-3">Tanggal</th>
+                                            <th class="p-3">Deskripsi</th>
+                                            <th class="p-3">Status</th>
+                                            <th class="p-3 text-center">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-pelayanan-body" class="divide-y"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VIEW: PEMBAYARAN -->
+                    <div id="view-pembayaran" class="hidden space-y-6 max-w-7xl mx-auto">
+                        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <div>
+                                <h3 class="text-lg font-bold text-[#0A2540]">Pembayaran Iuran Wajib PGBP</h3>
+                                <p class="text-xs text-slate-500">Kelola dan cetak rekapitulasi setoran iuran nasional</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2 w-full lg:w-auto">
+                                <button onclick="cetakLaporanResmiPDF()" class="px-3.5 py-2 bg-red-700 hover:bg-red-800 text-white font-bold rounded-lg text-xs shadow flex items-center transition-all">
+                                    <i class="fa-solid fa-print mr-1.5 text-sm"></i> Cetak PDF Resmi (Kop PGBP)
+                                </button>
+                                <button onclick="exportOfficialExcel()" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg text-xs shadow flex items-center transition-all">
+                                    <i class="fa-solid fa-file-excel mr-1.5 text-sm"></i> Ekspor Excel Resmi
+                                </button>
+                                <button onclick="exportPembayaran()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-slate-50">
+                                    <i class="fa-solid fa-file-csv mr-1"></i> CSV
+                                </button>
+                                <button onclick="openModalPembayaran()" class="px-3.5 py-2 bg-[#0A2540] hover:bg-[#173a63] text-gold font-bold rounded-lg text-xs shadow transition-all">
+                                    <i class="fa-solid fa-plus mr-1"></i> Catat Pembayaran
+                                </button>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                            <div class="table-wrap">
+                                <table class="w-full text-xs text-left">
+                                    <thead class="bg-slate-100 text-slate-600 uppercase font-bold">
+                                        <tr>
+                                            <th class="p-3">Tanggal</th>
+                                            <th class="p-3">Jemaat / Wilayah</th>
+                                            <th class="p-3">Periode</th>
+                                            <th class="p-3 text-right">Nominal</th>
+                                            <th class="p-3">Bukti</th>
+                                            <th class="p-3">Status</th>
+                                            <th class="p-3 text-center">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-pembayaran-body" class="divide-y"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VIEW: IURAN -->
+                    <div id="view-iuran" class="hidden space-y-6 max-w-7xl mx-auto">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                            <h3 class="text-lg font-bold text-[#0A2540]">Data Iuran</h3>
+                            <button onclick="openModalIuran()" class="px-4 py-2 bg-[#0A2540] text-gold font-bold rounded-lg text-xs shadow"><i class="fa-solid fa-plus mr-1"></i> Tambah</button>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                            <div class="table-wrap">
+                                <table class="w-full text-xs text-left">
+                                    <thead class="bg-slate-100 text-slate-600 uppercase font-bold">
+                                        <tr>
+                                            <th class="p-3">Nama Iuran</th>
+                                            <th class="p-3">Nominal</th>
+                                            <th class="p-3">Periode</th>
+                                            <th class="p-3 text-right">Target</th>
+                                            <th class="p-3">Status</th>
+                                            <th class="p-3 text-center">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-iuran-body" class="divide-y"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VIEW: PENGUMUMAN -->
+                    <div id="view-pengumuman" class="hidden space-y-6 max-w-7xl mx-auto">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                            <h3 class="text-lg font-bold text-[#0A2540]">Pengumuman & Informasi PGBP</h3>
+                            <button onclick="openModalPengumuman()" class="hidden role-pusat px-4 py-2 bg-[#0A2540] text-gold font-bold rounded-lg text-xs shadow"><i class="fa-solid fa-bullhorn mr-1"></i> Buat</button>
+                        </div>
+                        <div id="container-pengumuman-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                    </div>
+
+                    <!-- VIEW: LAPORAN -->
+                    <div id="view-laporan" class="hidden space-y-6 max-w-7xl mx-auto">
+                        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <div>
+                                <h3 class="text-lg font-bold text-[#0A2540]">Laporan Keuangan & Realisasi PGBP</h3>
+                                <p class="text-xs text-slate-500">Rekapitulasi iuran perwilayah dan cetak berkas resmi</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2 w-full lg:w-auto">
+                                <button onclick="cetakLaporanResmiPDF()" class="px-3.5 py-2 bg-red-700 hover:bg-red-800 text-white font-bold rounded-lg text-xs shadow flex items-center transition-all">
+                                    <i class="fa-solid fa-print mr-1.5 text-sm"></i> Cetak PDF Resmi (Kop PGBP)
+                                </button>
+                                <button onclick="exportOfficialExcel()" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg text-xs shadow flex items-center transition-all">
+                                    <i class="fa-solid fa-file-excel mr-1.5 text-sm"></i> Ekspor Excel Resmi
+                                </button>
+                                <button onclick="exportLaporan()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-slate-50">
+                                    <i class="fa-solid fa-file-csv mr-1"></i> CSV
+                                </button>
+                                <button onclick="openModalLaporan()" class="px-3.5 py-2 bg-[#0A2540] hover:bg-[#173a63] text-gold font-bold rounded-lg text-xs shadow transition-all">
+                                    <i class="fa-solid fa-plus mr-1"></i> Tambah Laporan
+                                </button>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                            <div class="table-wrap">
+                                <table class="w-full text-xs text-left">
+                                    <thead class="bg-slate-100 text-slate-600 uppercase font-bold">
+                                        <tr>
+                                            <th class="p-3">Judul</th>
+                                            <th class="p-3">Jenis</th>
+                                            <th class="p-3">Isi</th>
+                                            <th class="p-3">File</th>
+                                            <th class="p-3">Status</th>
+                                            <th class="p-3 text-center">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-laporan-body" class="divide-y"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VIEW: NOTIFIKASI -->
+                    <div id="view-notifikasi" class="hidden space-y-6 max-w-4xl mx-auto">
+                        <h3 class="text-lg font-bold text-[#0A2540]">Pemberitahuan & Notifikasi</h3>
+                        <div id="container-notifikasi-list" class="bg-white rounded-xl shadow-sm border divide-y"></div>
+                    </div>
+
+                    <!-- VIEW: LOG -->
+                    <div id="view-log" class="hidden space-y-6 max-w-7xl mx-auto">
+                        <h3 class="text-lg font-bold text-[#0A2540]">Log Aktivitas Sistem</h3>
+                        <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                            <div class="table-wrap">
+                                <table class="w-full text-xs text-left">
+                                    <thead class="bg-slate-100 text-slate-600 uppercase font-bold">
+                                        <tr>
+                                            <th class="p-3">Waktu</th>
+                                            <th class="p-3">User</th>
+                                            <th class="p-3">Role</th>
+                                            <th class="p-3">Aktivitas</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-log-body" class="divide-y"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VIEW: PROFIL -->
+                    <div id="view-profil" class="hidden space-y-6 max-w-3xl mx-auto">
+                        <h3 class="text-lg font-bold text-[#0A2540]">Profil Saya</h3>
+                        <div class="bg-white p-6 rounded-xl shadow-sm border space-y-6">
+                            <form onsubmit="handleProfilUpdate(event)" class="space-y-4">
+                                <div class="flex items-center space-x-4">
+                                    <img id="profil-img-preview" src="" class="w-16 h-16 rounded-full object-cover border-2 border-gold bg-slate-200">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-600 uppercase">Ganti Foto Profil</label>
+                                        <input type="file" id="profil-file-input" accept="image/*" class="text-xs text-slate-500 mt-1">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase">Nama Lengkap</label>
+                                    <input type="text" id="profil-nama" required class="w-full px-4 py-2 border rounded-lg text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase">Nomor HP</label>
+                                    <input type="text" id="profil-phone" class="w-full px-4 py-2 border rounded-lg text-sm">
+                                </div>
+                                <button type="submit" class="px-6 py-2 bg-[#0A2540] text-gold font-bold rounded-lg text-xs">Simpan Profil</button>
+                            </form>
+                            <hr>
+                            <form onsubmit="handleChangePassword(event)" class="space-y-4">
+                                <h4 class="font-bold text-sm text-[#0A2540]">Ubah Password</h4>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase">Password Lama</label>
+                                    <input type="password" id="pass-old" required class="w-full px-4 py-2 border rounded-lg text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase">Password Baru</label>
+                                    <input type="password" id="pass-new" required class="w-full px-4 py-2 border rounded-lg text-sm">
+                                </div>
+                                <button type="submit" class="px-6 py-2 bg-gold text-[#0A2540] font-bold rounded-lg text-xs">Ubah Password</button>
+                            </form>
+                        </div>
+                    </div>
+
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL MODALS -->
+    <!-- MODAL: WILAYAH -->
+    <div id="modal-wilayah" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 space-y-4 modal-scroll">
+            <h3 class="font-bold text-[#0A2540] text-lg">Form Wilayah</h3>
+            <form onsubmit="saveWilayahSubmit(event)" class="space-y-3">
+                <input type="hidden" id="form-wil-id">
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Nama Wilayah</label><input type="text" id="form-wil-nama" required class="w-full p-2 border rounded text-sm"></div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Kode Wilayah</label><input type="text" id="form-wil-kode" required class="w-full p-2 border rounded text-sm"></div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Koordinator</label><input type="text" id="form-wil-kordinator" class="w-full p-2 border rounded text-sm"></div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">No. Telepon</label><input type="text" id="form-wil-phone" class="w-full p-2 border rounded text-sm"></div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Alamat</label><input type="text" id="form-wil-alamat" class="w-full p-2 border rounded text-sm"></div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Status</label>
+                    <select id="form-wil-status" class="w-full p-2 border rounded text-sm bg-white">
+                        <option value="Aktif">Aktif</option>
+                        <option value="Nonaktif">Nonaktif</option>
+                    </select>
+                </div>
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-wilayah')" class="px-4 py-2 border rounded text-xs">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-[#0A2540] text-gold font-bold rounded text-xs">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: JEMAAT -->
+    <div id="modal-jemaat" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 space-y-4 modal-scroll">
+            <h3 class="font-bold text-[#0A2540] text-lg">Form Data Jemaat</h3>
+            <form onsubmit="saveJemaatSubmit(event)" class="space-y-3">
+                <input type="hidden" id="form-jem-id">
+                <div class="hidden role-pusat">
+                    <label class="text-xs font-bold text-slate-600 uppercase">Wilayah</label>
+                    <select id="form-jem-wilayah" class="w-full p-2 border rounded text-sm bg-white"></select>
+                </div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Nama Jemaat</label><input type="text" id="form-jem-nama" required class="w-full p-2 border rounded text-sm"></div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Gereja / Pos Pelayanan</label><input type="text" id="form-jem-gereja" class="w-full p-2 border rounded text-sm"></div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Jumlah Jiwa</label><input type="number" id="form-jem-jiwa" value="1" required class="w-full p-2 border rounded text-sm"></div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Alamat</label><input type="text" id="form-jem-alamat" class="w-full p-2 border rounded text-sm"></div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Kontak</label><input type="text" id="form-jem-kontak" class="w-full p-2 border rounded text-sm"></div>
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-jemaat')" class="px-4 py-2 border rounded text-xs">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-[#0A2540] text-gold font-bold rounded text-xs">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: PELAYANAN -->
+    <div id="modal-pelayanan" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 space-y-4 modal-scroll">
+            <h3 class="font-bold text-[#0A2540] text-lg">Form Pelayanan</h3>
+            <form onsubmit="savePelayananSubmit(event)" class="space-y-3">
+                <input type="hidden" id="form-pel-id">
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Nama Pelayanan</label><input type="text" id="form-pel-nama" required class="w-full p-2 border rounded text-sm"></div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Jenis</label>
+                    <select id="form-pel-jenis" class="w-full p-2 border rounded text-sm bg-white">
+                        <option value="Ibadah">Ibadah</option>
+                        <option value="Kunjungan">Kunjungan</option>
+                        <option value="Diakonia">Diakonia</option>
+                        <option value="Pembinaan">Pembinaan</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Tanggal</label><input type="date" id="form-pel-tanggal" class="w-full p-2 border rounded text-sm"></div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Deskripsi</label><textarea id="form-pel-deskripsi" rows="3" class="w-full p-2 border rounded text-sm"></textarea></div>
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-pelayanan')" class="px-4 py-2 border rounded text-xs">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-[#0A2540] text-gold font-bold rounded text-xs">Simpan Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: PEMBAYARAN -->
+    <div id="modal-pembayaran" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 space-y-4 modal-scroll">
+            <h3 class="font-bold text-[#0A2540] text-lg">Catat Pembayaran Iuran</h3>
+            <form onsubmit="savePembayaranSubmit(event)" class="space-y-3">
+                <input type="hidden" id="form-pem-id">
+                <div class="hidden role-pusat">
+                    <label class="text-xs font-bold text-slate-600 uppercase">Wilayah</label>
+                    <select id="form-pem-wilayah" class="w-full p-2 border rounded text-sm bg-white"></select>
+                </div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Pilih Jemaat</label><select id="form-pem-jemaat" class="w-full p-2 border rounded text-sm bg-white"></select></div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div><label class="text-xs font-bold text-slate-600 uppercase">Bulan</label>
+                        <select id="form-pem-bulan" class="w-full p-2 border rounded text-sm bg-white">
+                            <option value="1">Januari</option>
+                            <option value="2">Februari</option>
+                            <option value="3">Maret</option>
+                            <option value="4">April</option>
+                            <option value="5">Mei</option>
+                            <option value="6">Juni</option>
+                            <option value="7">Juli</option>
+                            <option value="8">Agustus</option>
+                            <option value="9">September</option>
+                            <option value="10">Oktober</option>
+                            <option value="11">November</option>
+                            <option value="12">Desember</option>
+                        </select>
+                    </div>
+                    <div><label class="text-xs font-bold text-slate-600 uppercase">Tahun</label><input type="number" id="form-pem-tahun" value="2026" class="w-full p-2 border rounded text-sm"></div>
+                </div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Nominal (Rp)</label><input type="number" id="form-pem-nominal" required class="w-full p-2 border rounded text-sm"></div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Metode</label>
+                    <select id="form-pem-metode" class="w-full p-2 border rounded text-sm bg-white">
+                        <option value="Transfer">Transfer</option>
+                        <option value="Tunai">Tunai</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Upload Bukti (Google Drive)</label><input type="file" id="form-pem-file" accept="image/*,application/pdf" class="w-full text-xs"></div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Catatan</label><input type="text" id="form-pem-catatan" class="w-full p-2 border rounded text-sm"></div>
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-pembayaran')" class="px-4 py-2 border rounded text-xs">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-[#0A2540] text-gold font-bold rounded text-xs">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: IURAN -->
+    <div id="modal-iuran" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 space-y-4 modal-scroll">
+            <h3 class="font-bold text-[#0A2540] text-lg">Form Iuran</h3>
+            <form onsubmit="saveIuranSubmit(event)" class="space-y-3">
+                <input type="hidden" id="form-iur-id">
+                <div class="hidden role-pusat">
+                    <label class="text-xs font-bold text-slate-600 uppercase">Wilayah</label>
+                    <select id="form-iur-wilayah" class="w-full p-2 border rounded text-sm bg-white"></select>
+                </div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Nama Iuran</label><input type="text" id="form-iur-nama" required class="w-full p-2 border rounded text-sm"></div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Nominal (Rp)</label><input type="number" id="form-iur-nominal" required class="w-full p-2 border rounded text-sm"></div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Periode</label><input type="text" id="form-iur-periode" class="w-full p-2 border rounded text-sm" placeholder="2026"></div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Target (Rp)</label><input type="number" id="form-iur-target" class="w-full p-2 border rounded text-sm"></div>
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-iuran')" class="px-4 py-2 border rounded text-xs">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-[#0A2540] text-gold font-bold rounded text-xs">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: PENGUMUMAN -->
+    <div id="modal-pengumuman" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full p-6 space-y-4 modal-scroll">
+            <h3 class="font-bold text-[#0A2540] text-lg">Buat Pengumuman Baru</h3>
+            <form onsubmit="savePengumumanSubmit(event)" class="space-y-3">
+                <input type="hidden" id="form-peng-id">
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Judul</label><input type="text" id="form-peng-judul" required class="w-full p-2 border rounded text-sm"></div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Isi</label><textarea id="form-peng-isi" rows="4" required class="w-full p-2 border rounded text-sm"></textarea></div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Gambar Lampiran (Drive)</label><input type="file" id="form-peng-file" accept="image/*" class="w-full text-xs"></div>
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-pengumuman')" class="px-4 py-2 border rounded text-xs">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-[#0A2540] text-gold font-bold rounded text-xs">Terbitkan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: LAPORAN -->
+    <div id="modal-laporan" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full p-6 space-y-4 modal-scroll">
+            <h3 class="font-bold text-[#0A2540] text-lg">Form Laporan</h3>
+            <form onsubmit="saveLaporanSubmit(event)" class="space-y-3">
+                <input type="hidden" id="form-lap-id">
+                <div class="hidden role-pusat">
+                    <label class="text-xs font-bold text-slate-600 uppercase">Wilayah</label>
+                    <select id="form-lap-wilayah" class="w-full p-2 border rounded text-sm bg-white"></select>
+                </div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Judul Laporan</label><input type="text" id="form-lap-judul" required class="w-full p-2 border rounded text-sm"></div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Jenis</label>
+                    <select id="form-lap-jenis" class="w-full p-2 border rounded text-sm bg-white">
+                        <option value="Bulanan">Bulanan</option>
+                        <option value="Tahunan">Tahunan</option>
+                        <option value="Keuangan">Keuangan</option>
+                        <option value="Pelayanan">Pelayanan</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">Isi Laporan</label><textarea id="form-lap-isi" rows="3" class="w-full p-2 border rounded text-sm"></textarea></div>
+                <div><label class="text-xs font-bold text-slate-600 uppercase">File Lampiran (Drive)</label><input type="file" id="form-lap-file" class="w-full text-xs"></div>
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-laporan')" class="px-4 py-2 border rounded text-xs">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-[#0A2540] text-gold font-bold rounded text-xs">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const CONFIG = {
+            API_URL: 'https://script.google.com/macros/s/AKfycbzq44OaEMP0mSIGx35yjU1Q1IdwlRM-VVTvaqIrh4dFMCSvHGQ3StQ4fBmsT7HMw3kr/exec',
+        };
+
+        async function apiRequest(action, payload = {}) {
+            try {
+                const response = await fetch(CONFIG.API_URL, {
+                    method: "POST",
+                    redirect: "follow",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action, ...payload })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Error server (HTTP ${response.status}). Silakan coba lagi.`);
+                }
+
+                const text = await response.text();
+                if (!text) throw new Error("Response server kosong.");
+
+                let result;
+                try {
+                    result = JSON.parse(text);
+                } catch (e) {
+                    throw new Error("Gagal memproses JSON respons server.");
+                }
+
+                if (!result) throw new Error("Response server null.");
+                if (result.status !== "success") throw new Error(result.message || "Terjadi kesalahan.");
+
+                return result;
+            } catch (error) {
+                console.error(`API Error (${action}):`, error);
+                throw error;
+            }
+        }
+
+        let currentToken = localStorage.getItem('PGBP_TOKEN') || null;
+        let currentUser = null;
+        let cachedWilayah = [];
+        let cachedJemaat = [];
+        let cachedLaporan = [];
+        let cachedPembayaran = [];
+
+        const emptyDashboardData = {
+            user: { nama: 'User', role: 'admin_wilayah', wilayahId: '', avatarUrl: '', phone: '' },
+            stats: { totalWilayah: 0, totalGereja: 0, totalJiwa: 0, totalUsers: 0, totalIuran: 0, iuranBulanIni: 0, targetTahunan: 0, persentase: 0 },
+            monthlyBreakdown: {},
+            wilayahContribution: {},
+            recentPayments: [],
+            recentPengumuman: [],
+            recentNotifikasi: [],
+            recentLog: []
+        };
+
+        let chartBar = null;
+        let chartDoughnut = null;
+        let chartWilayah = null;
+
+        function showPage(pageId) {
+            document.getElementById('page-login').classList.add('hidden');
+            document.getElementById('page-register').classList.add('hidden');
+            document.getElementById('layout-dashboard').classList.add('hidden');
+            if (pageId === 'login') document.getElementById('page-login').classList.remove('hidden');
+            else if (pageId === 'register') document.getElementById('page-register').classList.remove('hidden');
+            else if (pageId === 'dashboard') document.getElementById('layout-dashboard').classList.remove('hidden');
+        }
+
+        function switchNav(viewName) {
+            document.querySelectorAll('main > div').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.sidebar-link').forEach(el => el.classList.remove('active'));
+            const target = document.getElementById('view-' + viewName);
+            if (target) target.classList.remove('hidden');
+            const nav = document.querySelector('[data-nav="' + viewName + '"]');
+            if (nav) nav.classList.add('active');
+
+            const titles = {
+                dashboard: 'Dashboard Utama', wilayah: 'Data Wilayah Pelayanan', pengguna: 'Kelola Pengguna',
+                jemaat: 'Data Jemaat PGBP', pelayanan: 'Data Pelayanan', pembayaran: 'Pembayaran Iuran Wajib',
+                iuran: 'Data Iuran Wajib', pengumuman: 'Pengumuman & Informasi', laporan: 'Laporan PGBP',
+                notifikasi: 'Notifikasi', log: 'Log Aktivitas', profil: 'Profil Saya'
+            };
+            document.getElementById('header-title').innerText = titles[viewName] || 'PGBP';
+
+            if (viewName === 'wilayah') loadWilayah();
+            if (viewName === 'pengguna') loadPengguna();
+            if (viewName === 'jemaat') loadJemaat();
+            if (viewName === 'pelayanan') loadPelayanan();
+            if (viewName === 'pembayaran') loadPembayaran();
+            if (viewName === 'iuran') loadIuran();
+            if (viewName === 'pengumuman') loadPengumuman();
+            if (viewName === 'laporan') loadLaporan();
+            if (viewName === 'notifikasi') loadNotifikasi();
+            if (viewName === 'log') loadLog();
+
+            if (window.innerWidth < 1024) toggleSidebar(true);
+        }
+
+        function toggleSidebar(forceClose) {
+            const sb = document.getElementById('sidebar');
+            if (forceClose) { sb.classList.add('hidden'); return; }
+            sb.classList.toggle('hidden');
+        }
+
+        async function handleLoginSubmit(e) {
+            e.preventDefault();
+            const user = document.getElementById('login-input-user').value;
+            const pass = document.getElementById('login-input-pass').value;
+
+            Swal.fire({ title: 'Memproses Login...', didOpen: () => Swal.showLoading(), allowOutsideClick: false });
+            try {
+                const result = await apiRequest('login', { username: user, password: pass, email: user });
+                currentToken = result.data.token;
+                currentUser = result.data.user;
+                localStorage.setItem('PGBP_TOKEN', currentToken);
+                Swal.close();
+                await loadDashboardData();
+            } catch (err) {
+                Swal.fire('Gagal Login', err.message, 'error');
+            }
+        }
+
+        async function handleRegisterSubmit(e) {
+            e.preventDefault();
+            const pass = document.getElementById('reg-password').value;
+            const pass2 = document.getElementById('reg-password2').value;
+            if (pass !== pass2) {
+                Swal.fire('Error', 'Konfirmasi password tidak cocok!', 'error');
+                return;
+            }
+
+            const avatarFile = document.getElementById('reg-avatar-file').files[0];
+            const avatarBase64 = avatarFile ? await fileToBase64(avatarFile) : '';
+            const makeNew = document.getElementById('reg-new-wilayah-check').checked;
+
+            const payload = {
+                nama: document.getElementById('reg-nama').value,
+                username: document.getElementById('reg-username').value,
+                email: document.getElementById('reg-email').value,
+                phone: document.getElementById('reg-phone').value,
+                password: pass,
+                avatarBase64: avatarBase64
+            };
+
+            if (makeNew) {
+                payload.newWilayah = {
+                    nama: document.getElementById('reg-new-wilayah-nama').value,
+                    alamat: document.getElementById('reg-new-wilayah-kontak').value
+                };
+            } else {
+                payload.wilayahId = document.getElementById('reg-wilayah-id').value;
+            }
+
+            if (!payload.wilayahId && !payload.newWilayah) {
+                Swal.fire('Error', 'Silakan pilih atau buat wilayah terlebih dahulu.', 'warning');
+                return;
+            }
+
+            Swal.fire({ title: 'Mendaftarkan Akun...', didOpen: () => Swal.showLoading(), allowOutsideClick: false });
+            try {
+                const result = await apiRequest('register', payload);
+                Swal.fire('Berhasil', result.message, 'success');
+                showPage('login');
+            } catch (err) {
+                Swal.fire('Gagal', err.message, 'error');
+            }
+        }
+
+        async function handleLogout() {
+            try { if (currentToken) await apiRequest('logout', { token: currentToken }); } catch (e) { }
+            currentToken = null;
+            currentUser = null;
+            localStorage.removeItem('PGBP_TOKEN');
+            showPage('login');
+        }
+
+        function applyDashboardData(data) {
+            const safeData = { ...emptyDashboardData, ...data };
+            const stats = { ...emptyDashboardData.stats, ...(safeData.stats || {}) };
+            currentUser = safeData.user || emptyDashboardData.user;
+            setupUserUI(currentUser);
+
+            const safePercent = Math.max(0, Math.min(100, Number(stats.persentase || 0)));
+
+            document.getElementById('stat-wilayah').innerText = stats.totalWilayah || 0;
+            document.getElementById('stat-jemaat').innerText = stats.totalGereja || 0;
+            document.getElementById('stat-jiwa').innerText = stats.totalJiwa || 0;
+            document.getElementById('stat-users').innerText = stats.totalUsers || 0;
+            document.getElementById('stat-iuran-total').innerText = 'Rp ' + formatCurrency(stats.totalIuran);
+            document.getElementById('stat-persen').innerText = safePercent + '%';
+            document.getElementById('progress-target-bar').style.width = safePercent + '%';
+            document.getElementById('iuran-bulan-ini').innerText = 'Rp ' + formatCurrency(stats.iuranBulanIni);
+
+            renderMainCharts(safeData.monthlyBreakdown, safePercent);
+            renderWilayahChart(safeData.wilayahContribution);
+            renderDashPembayaran(safeData.recentPayments);
+        }
+
+        async function refreshDashboardData() {
+            try {
+                await loadDashboardData();
+                const refreshEl = document.getElementById('dashboard-last-refresh');
+                if (refreshEl) {
+                    refreshEl.innerText = 'Diperbarui ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                }
+            } catch (e) {
+                console.warn('Gagal refresh dashboard:', e);
+            }
+        }
+
+        async function loadDashboardData() {
+            showPage('dashboard');
+            Swal.fire({ title: 'Memuat Data...', didOpen: () => Swal.showLoading(), allowOutsideClick: false });
+            try {
+                const result = await apiRequest('getDashboard', { token: currentToken });
+                Swal.close();
+                applyDashboardData(result.data || emptyDashboardData);
+                await populateRoleFields();
+                switchNav('dashboard');
+            } catch (err) {
+                Swal.close();
+                applyDashboardData(emptyDashboardData);
+                if (err.message && err.message.includes('Sesi')) {
+                    localStorage.removeItem('PGBP_TOKEN');
+                    currentToken = null;
+                    showPage('login');
+                    Swal.fire('Sesi Kadaluarsa', 'Silakan login kembali.', 'warning');
+                } else {
+                    Swal.fire('Gagal Memuat', err.message, 'error');
+                }
+            }
+        }
+
+        function setupUserUI(user) {
+            const safeUser = user || emptyDashboardData.user;
+            document.getElementById('sidebar-user-nama').innerText = safeUser.nama || 'User';
+            document.getElementById('sidebar-user-role').innerText = safeUser.role === 'admin_pusat' ? 'Admin Pusat' : 'Admin Wilayah';
+            document.getElementById('sidebar-user-avatar').src = safeUser.avatarUrl || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(safeUser.nama || 'U') + '&background=D4AF37&color=fff';
+            document.getElementById('header-user-badge').innerText = safeUser.nama || 'User';
+            const displayDate = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('header-date').innerText = displayDate;
+            document.getElementById('hero-date').innerText = displayDate;
+
+            const isPusat = safeUser.role === 'admin_pusat';
+            document.querySelectorAll('.role-pusat').forEach(el => {
+                if (isPusat) el.classList.remove('hidden'); else el.classList.add('hidden');
+            });
+
+            document.getElementById('profil-nama').value = user.nama || '';
+            document.getElementById('profil-phone').value = user.phone || '';
+            document.getElementById('profil-img-preview').src = user.avatarUrl || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(user.nama || 'U') + '&background=D4AF37&color=fff';
+        }
+
+        function renderMainCharts(monthlyData, persentase) {
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            const source = monthlyData || {};
+            const values = months.map((m, idx) => Number(source[idx + 1] ?? source[String(idx + 1)] ?? 0));
+            const safePercent = Math.max(0, Math.min(100, Number(persentase || 0)));
+
+            if (chartBar) chartBar.destroy();
+            chartBar = new Chart(document.getElementById('chart-main-bar').getContext('2d'), {
+                type: 'bar',
+                data: { labels: months, datasets: [{ label: 'Iuran (Rp)', data: values, backgroundColor: '#D4AF37', borderRadius: 6 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+
+            if (chartDoughnut) chartDoughnut.destroy();
+            chartDoughnut = new Chart(document.getElementById('chart-main-doughnut').getContext('2d'), {
+                type: 'doughnut',
+                data: { labels: ['Realisasi', 'Sisa Target'], datasets: [{ data: [safePercent, Math.max(0, 100 - safePercent)], backgroundColor: ['#10b981', '#0A2540'] }] },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        function renderWilayahChart(contribution) {
+            const source = contribution || {};
+            const labels = Object.keys(source);
+            const values = labels.map(k => Number(source[k] || 0));
+            if (chartWilayah) chartWilayah.destroy();
+            chartWilayah = new Chart(document.getElementById('chart-wilayah').getContext('2d'), {
+                type: 'bar',
+                data: { labels: labels.length ? labels : ['Belum ada data'], datasets: [{ label: 'Kontribusi (Rp)', data: values.length ? values : [0], backgroundColor: '#173A63', borderRadius: 6 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+        }
+
+        function renderDashPembayaran(list) {
+            const tbody = document.getElementById('table-dash-pembayaran');
+            tbody.innerHTML = '';
+            if (!list || list.length === 0) { tbody.innerHTML = '<tr><td colspan="3" class="p-3 text-center text-slate-400">Belum ada transaksi</td></tr>'; return; }
+            list.forEach(p => {
+                tbody.innerHTML += `<tr class="hover:bg-slate-50">
+                    <td class="p-3 font-medium">${esc(p.namaJemaat)}<br><span class="text-[10px] text-slate-400">${esc(p.wilayahNama)}</span></td>
+                    <td class="p-3 text-right font-bold text-[#0A2540]">Rp ${formatCurrency(p.nominal)}</td>
+                    <td class="p-3 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${p.status === 'Lunas' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}">${esc(p.status)}</span></td>
+                </tr>`;
+            });
+        }
+
+        async function loadWilayah() {
+            try {
+                const result = await apiRequest('getWilayahList', { token: currentToken });
+                cachedWilayah = result.data || [];
+                renderWilayah();
+                await populateWilayahSelects();
+            } catch (err) { Swal.fire('Error', err.message, 'error'); }
+        }
+
+        function renderWilayah() {
+            const q = (document.getElementById('search-wilayah').value || '').toLowerCase();
+            const tbody = document.getElementById('table-wilayah-body');
+            tbody.innerHTML = '';
+            const filtered = cachedWilayah.filter(w => String(w.namaWilayah).toLowerCase().includes(q) || String(w.kode).toLowerCase().includes(q));
+            if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">Tidak ada data</td></tr>'; return; }
+            filtered.forEach(w => {
+                tbody.innerHTML += `<tr class="hover:bg-slate-50">
+                    <td class="p-3 font-bold text-[#0A2540]">${esc(w.kode)}</td>
+                    <td class="p-3 font-medium">${esc(w.namaWilayah)}</td>
+                    <td class="p-3">${esc(w.kordinator || '-')}</td>
+                    <td class="p-3">${esc(w.phone || '-')}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 text-[10px] font-bold rounded ${w.status === 'Aktif' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${esc(w.status)}</span></td>
+                    <td class="p-3 text-center space-x-1">
+                        <button onclick="editWilayah('${esc(w.id)}')" class="text-blue-600 text-xs font-bold"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="deleteWilayah('${esc(w.id)}')" class="text-red-600 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>`;
+            });
+        }
+
+        function openModalWilayah() {
+            ['form-wil-id', 'form-wil-nama', 'form-wil-kode', 'form-wil-kordinator', 'form-wil-phone', 'form-wil-alamat'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('form-wil-status').value = 'Aktif';
+            document.getElementById('modal-wilayah').classList.remove('hidden');
+        }
+
+        function editWilayah(id) {
+            const w = cachedWilayah.find(x => String(x.id) === String(id));
+            if (!w) return;
+            document.getElementById('form-wil-id').value = w.id;
+            document.getElementById('form-wil-nama').value = w.namaWilayah;
+            document.getElementById('form-wil-kode').value = w.kode;
+            document.getElementById('form-wil-kordinator').value = w.kordinator;
+            document.getElementById('form-wil-phone').value = w.phone;
+            document.getElementById('form-wil-alamat').value = w.alamat;
+            document.getElementById('form-wil-status').value = w.status;
+            document.getElementById('modal-wilayah').classList.remove('hidden');
+        }
+
+        async function saveWilayahSubmit(e) {
+            e.preventDefault();
+            const data = {
+                id: document.getElementById('form-wil-id').value,
+                namaWilayah: document.getElementById('form-wil-nama').value,
+                kode: document.getElementById('form-wil-kode').value,
+                kordinator: document.getElementById('form-wil-kordinator').value,
+                phone: document.getElementById('form-wil-phone').value,
+                alamat: document.getElementById('form-wil-alamat').value,
+                status: document.getElementById('form-wil-status').value
+            };
+            closeModal('modal-wilayah');
+            Swal.fire({ title: 'Menyimpan...', didOpen: () => Swal.showLoading(), allowOutsideClick: false });
+            try {
+                const res = await apiRequest('saveWilayah', { token: currentToken, data });
+                Swal.fire('Berhasil', res.message, 'success');
+                await loadWilayah();
+            } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+        }
+
+        async function deleteWilayah(id) {
+            const conf = await Swal.fire({ title: 'Hapus wilayah?', text: 'Data ini akan dihapus permanen.', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626' });
+            if (!conf.isConfirmed) return;
+            try {
+                const res = await apiRequest('deleteWilayah', { token: currentToken, id });
+                Swal.fire('Berhasil', res.message, 'success');
+                await loadWilayah();
+            } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+        }
+
+        async function loadPengguna() {
+            try {
+                const result = await apiRequest('getUsersList', { token: currentToken });
+                const tbody = document.getElementById('table-pengguna-body');
+                tbody.innerHTML = '';
+                const list = result.data || [];
+                if (!list.length) { tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">Tidak ada pengguna</td></tr>'; return; }
+                list.forEach(u => {
+                    tbody.innerHTML += `<tr class="hover:bg-slate-50">
+                        <td class="p-3 font-medium flex items-center space-x-2"><img src="${u.avatarUrl || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(u.nama)}" class="w-7 h-7 rounded-full bg-slate-100"><span>${esc(u.nama)}</span></td>
+                        <td class="p-3">${esc(u.username)}<br><span class="text-[10px] text-slate-400">${esc(u.email)}</span></td>
+                        <td class="p-3"><span class="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-100">${esc(u.role)}</span></td>
+                        <td class="p-3">${esc(u.wilayahNama)}</td>
+                        <td class="p-3"><span class="px-2 py-0.5 text-[10px] font-bold rounded ${u.status === 'Aktif' ? 'bg-green-100 text-green-700' : (u.status === 'Pending' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700')}">${esc(u.status)}</span></td>
+                        <td class="p-3 text-center space-x-1">
+                            ${u.status === 'Pending' ? `<button onclick="updateUserStatus('${esc(u.id)}','Aktif')" class="px-2 py-1 bg-green-600 text-white rounded text-[10px] font-bold">Setujui</button>
+                            <button onclick="updateUserStatus('${esc(u.id)}','Nonaktif')" class="px-2 py-1 bg-red-600 text-white rounded text-[10px] font-bold">Tolak</button>` :
+                            `<button onclick="updateUserStatus('${esc(u.id)}','${u.status === 'Aktif' ? 'Nonaktif' : 'Aktif'}')" class="text-xs text-slate-500 underline">${u.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan'}</button>
+                            <button onclick="deleteUser('${esc(u.id)}')" class="text-red-600 text-xs font-bold ml-2"><i class="fa-solid fa-trash"></i></button>`}
+                        </td>
+                    </tr>`;
+                });
+            } catch (err) { Swal.fire('Error', err.message, 'error'); }
+        }
+
+        async function updateUserStatus(userId, status) {
+            Swal.fire({ title: 'Memproses...', didOpen: () => Swal.showLoading(), allowOutsideClick: false });
+            try {
+                const res = await apiRequest('updateUserStatus', { token: currentToken, userId, status });
+                Swal.fire('Berhasil', res.message, 'success');
+                await loadPengguna();
+            } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+        }
+
+        async function deleteUser(id) {
+            const conf = await Swal.fire({ title: 'Hapus pengguna?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626' });
+            if (!conf.isConfirmed) return;
+            try {
+                const res = await apiRequest('deleteUser', { token: currentToken, id });
+                Swal.fire('Berhasil', res.message, 'success');
+                await loadPengguna();
+            } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+        }
+
+        async function loadJemaat() {
+            try {
+                const result = await apiRequest('getJemaatList', { token: currentToken });
+                cachedJemaat = result.data || [];
+                renderJemaat();
+            } catch (err) { Swal.fire('Error', err.message, 'error'); }
+        }
+
+        function renderJemaat() {
+            const q = (document.getElementById('search-jemaat').value || '').toLowerCase();
+            const statusFilter = (document.getElementById('filter-jem-status').value || '');
+            const tbody = document.getElementById('table-jemaat-body');
+            tbody.innerHTML = '';
+            const filtered = cachedJemaat.filter(j => {
+                const matchSearch = String(j.namaJemaat || '').toLowerCase().includes(q) || String(j.namaGereja || '').toLowerCase().includes(q);
+                const matchStatus = !statusFilter || String(j.status || 'Aktif') === statusFilter;
+                return matchSearch && matchStatus;
+            });
+            if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">Tidak ada data jemaat</td></tr>'; return; }
+            filtered.forEach(j => {
+                tbody.innerHTML += `<tr class="hover:bg-slate-50">
+                    <td class="p-3 font-bold text-[#0A2540]">${esc(j.namaJemaat)}</td>
+                    <td class="p-3">${esc(j.wilayahNama)}</td>
+                    <td class="p-3">${esc(j.namaGereja || '-')}</td>
+                    <td class="p-3 font-bold">${j.jumlahJiwa || 1} Jiwa</td>
+                    <td class="p-3">${esc(j.kontak || '-')}</td>
+                    <td class="p-3 text-center space-x-1">
+                        <button onclick="editJemaat('${esc(j.id)}')" class="text-blue-600 text-xs font-bold"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="deleteJemaat('${esc(j.id)}')" class="text-red-600 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>`;
+            });
+        }
+
+        function openModalJemaat() {
+            ['form-jem-id', 'form-jem-nama', 'form-jem-gereja', 'form-jem-alamat', 'form-jem-kontak'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('form-jem-jiwa').value = '1';
+            document.getElementById('modal-jemaat').classList.remove('hidden');
+        }
+
+        function editJemaat(id) {
+            const j = cachedJemaat.find(x => String(x.id) === String(id));
+            if (!j) return;
+            document.getElementById('form-jem-id').value = j.id;
+            document.getElementById('form-jem-nama').value = j.namaJemaat;
+            document.getElementById('form-jem-gereja').value = j.namaGereja;
+            document.getElementById('form-jem-jiwa').value = j.jumlahJiwa;
+            document.getElementById('form-jem-alamat').value = j.alamat;
+            document.getElementById('form-jem-kontak').value = j.kontak;
+            if (currentUser && currentUser.role === 'admin_pusat' && document.getElementById('form-jem-wilayah')) {
+                document.getElementById('form-jem-wilayah').value = j.wilayahId;
+            }
+            document.getElementById('modal-jemaat').classList.remove('hidden');
+        }
+
+        async function saveJemaatSubmit(e) {
+            e.preventDefault();
+            const data = {
+                id: document.getElementById('form-jem-id').value,
+                namaJemaat: document.getElementById('form-jem-nama').value,
+                namaGereja: document.getElementById('form-jem-gereja').value,
+                jumlahJiwa: document.getElementById('form-jem-jiwa').value,
+                alamat: document.getElementById('form-jem-alamat').value,
+                kontak: document.getElementById('form-jem-kontak').value
+            };
+            if (currentUser && currentUser.role === 'admin_pusat' && document.getElementById('form-jem-wilayah')) {
+                data.wilayahId = document.getElementById('form-jem-wilayah').value;
+            }
+            closeModal('modal-jemaat');
+            Swal.fire({ title: 'Menyimpan...', didOpen: () => Swal.showLoading(), allowOutsideClick: false });
+            try {
+                const res = await apiRequest('saveJemaat', { token: currentToken, data });
+                Swal.fire('Berhasil', res.message, 'success');
+                await loadJemaat();
+                await refreshDashboardData();
+            } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+        }
+
+        async function deleteJemaat(id) {
+            const conf = await Swal.fire({ title: 'Hapus jemaat?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626' });
+            if (!conf.isConfirmed) return;
+            try {
+                const res = await apiRequest('deleteJemaat', { token: currentToken, id });
+                Swal.fire('Berhasil', res.message, 'success');
+                await loadJemaat();
+                await refreshDashboardData();
+            } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+        }
+
+        async function loadPelayanan() {
+            try {
+                const result = await apiRequest('getPelayananList', { token: currentToken });
+                const tbody = document.getElementById('table-pelayanan-body');
+                tbody.innerHTML = '';
+                const list = result.data || [];
+                sessionStorage.setItem('PGBP_PELAYANAN', JSON.stringify(list));
+                if (!list.length) { tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">Tidak ada data pelayanan</td></tr>'; return; }
+                list.forEach(p => {
+                    tbody.innerHTML += `<tr class="hover:bg-slate-50">
+                        <td class="p-3 font-bold text-[#0A2540]">${esc(p.nama)}</td>
+                        <td class="p-3">${esc(p.jenis || '-')}</td>
+                        <td class="p-3">${esc(p.tanggal || '-')}</td>
+                        <td class="p-3">${esc(p.deskripsi || '-')}</td>
+                        <td class="p-3">${esc(p.status || 'Aktif')}</td>
+                        <td class="p-3 text-center space-x-1">
+                            <button onclick="editPelayanan('${esc(p.id)}')" class="text-blue-600 text-xs font-bold"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="deletePelayanan('${esc(p.id)}')" class="text-red-600 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>`;
+                });
+            } catch (err) { Swal.fire('Error', err.message, 'error'); }
+        }
+
+        function openModalPelayanan() {
+            ['form-pel-id', 'form-pel-nama', 'form-pel-tanggal', 'form-pel-deskripsi'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('form-pel-jenis').value = 'Ibadah';
+            document.getElementById('modal-pelayanan').classList.remove('hidden');
+        }
+
+        function editPelayanan(id) {
+            const cached = JSON.parse(sessionStorage.getItem('PGBP_PELAYANAN') || '[]');
+            const p = cached.find(x => String(x.id) === String(id));
+            if (!p) return;
+            document.getElementById('form-pel-id').value = p.id;
+            document.getElementById('form-pel-nama').value = p.nama;
+            document.getElementById('form-pel-jenis').value = p.jenis;
+            document.getElementById('form-pel-tanggal').value = p.tanggal;
+            document.getElementById('form-pel-deskripsi').value = p.deskripsi;
+            document.getElementById('modal-pelayanan').classList.remove('hidden');
+        }
+
+        async function savePelayananSubmit(e) {
+            e.preventDefault();
+            const data = {
+                id: document.getElementById('form-pel-id').value,
+                nama: document.getElementById('form-pel-nama').value,
+                jenis: document.getElementById('form-pel-jenis').value,
+                tanggal: document.getElementById('form-pel-tanggal').value,
+                deskripsi: document.getElementById('form-pel-deskripsi').value
+            };
+            closeModal('modal-pelayanan');
+            Swal.fire({ title: 'Menyimpan Data...', didOpen: () => Swal.showLoading(), allowOutsideClick: false });
+            try {
+                const res = await apiRequest('savePelayanan', { token: currentToken, data });
+                Swal.fire('Berhasil!', res.message, 'success');
+                await loadPelayanan();
+            } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+        }
+
+        async function deletePelayanan(id) {
+            const conf = await Swal.fire({ title: 'Hapus pelayanan?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626' });
+            if (!conf.isConfirmed) return;
+            try {
+                const res = await apiRequest('deletePelayanan', { token: currentToken, id });
+                Swal.fire('Berhasil', res.message, 'success');
+                await loadPelayanan();
+            } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+        }
+
+        async function loadPembayaran() {
+            try {
+                const result = await apiRequest('getPembayaranList', { token: currentToken });
+                cachedPembayaran = Array.isArray(result.data) ? result.data : [];
+                renderPembayaran();
+            } catch (err) { Swal.fire('Error', err.message, 'error'); }
+        }
+
+        function renderPembayaran() {
+            const tbody = document.getElementById('table-pembayaran-body');
+            tbody.innerHTML = '';
+            if (!cachedPembayaran.length) { tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-400">Tidak ada pembayaran</td></tr>'; return; }
+            cachedPembayaran.forEach(p => {
+                tbody.innerHTML += `<tr class="hover:bg-slate-50">
+                    <td class="p-3 text-slate-500">${esc(p.tanggal)}</td>
+                    <td class="p-3 font-medium">${esc(p.namaJemaat)}<br><span class="text-[10px] text-slate-400">${esc(p.wilayahNama)}</span></td>
+                    <td class="p-3">Bulan ${esc(p.bulan)} / ${esc(p.tahun)}</td>
+                    <td class="p-3 text-right font-bold text-[#0A2540]">Rp ${formatCurrency(p.nominal)}</td>
+                    <td class="p-3">${p.buktiUrl ? '<a href="' + p.buktiUrl + '" target="_blank" class="text-blue-600 underline font-bold">Lihat</a>' : '-'}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 text-[10px] font-bold rounded ${p.status === 'Lunas' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}">${esc(p.status)}</span></td>
+                    <td class="p-3 text-center space-x-1">
+                        ${currentUser && currentUser.role === 'admin_pusat' && p.status !== 'Lunas' ? `<button onclick="verifyPembayaran('${esc(p.id)}','Lunas')" class="px-2 py-1 bg-green-600 text-white text-[10px] font-bold rounded">Verifikasi</button>` : ''}
+                        <button onclick="deletePembayaran('${esc(p.id)}')" class="text-red-600 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>`;
+            });
+        }
+
+        function exportPembayaran() {
+            if (!cachedPembayaran.length) {
+                Swal.fire('Info', 'Belum ada data pembayaran untuk diekspor.', 'info');
+                return;
+            }
+            const rows = cachedPembayaran.map(p => [p.tanggal, p.namaJemaat, p.wilayahNama, p.bulan, p.tahun, p.nominal, p.status, p.metode]);
+            const header = ['Tanggal', 'Jemaat', 'Wilayah', 'Bulan', 'Tahun', 'Nominal', 'Status', 'Metode'];
+            const csvContent = [header, ...rows].map(e => e.map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'pembayaran_pgbp_' + new Date().toISOString().slice(0, 10) + '.csv';
+            link.click();
+            Swal.fire('Berhasil', 'Data pembayaran berhasil diekspor.', 'success');
+        }
+
+        async function openModalPembayaran() {
+            await loadJemaat();
+            const select = document.getElementById('form-pem-jemaat');
+            select.innerHTML = '<option value="">-- Pilih Jemaat --</option>';
+            cachedJemaat.forEach(j => {
+                select.innerHTML += `<option value="${esc(j.id)}" data-nama="${esc(j.namaJemaat)}">${esc(j.namaJemaat)} (${esc(j.wilayahNama)})</option>`;
+            });
+            ['form-pem-id', 'form-pem-nominal', 'form-pem-catatan'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('form-pem-bulan').value = String(new Date().getMonth() + 1);
+            document.getElementById('form-pem-tahun').value = String(new Date().getFullYear());
+            document.getElementById('modal-pembayaran').classList.remove('hidden');
+        }
+
+        async function savePembayaranSubmit(e) {
+            e.preventDefault();
+            const selectJ = document.getElementById('form-pem-jemaat');
+            const selectedOpt = selectJ.options[selectJ.selectedIndex];
+            const file = document.getElementById('form-pem-file').files[0];
+            const base64 = file ? await fileToBase64(file) : '';
+
+            const data = {
+                id: document.getElementById('form-pem-id').value,
+                jemaatId: selectJ.value,
+                namaJemaat: (selectedOpt && selectedOpt.getAttribute('data-nama')) || 'Jemaat Pelayanan',
+                bulan: document.getElementById('form-pem-bulan').value,
+                tahun: document.getElementById('form-pem-tahun').value,
+                nominal: document.getElementById('form-pem-nominal').value,
+                metode: document.getElementById('form-pem-metode').value,
+                catatan: document.getElementById('form-pem-catatan').value,
+                buktiBase64: base64
+            };
+            if (currentUser && currentUser.role === 'admin_pusat' && document.getElementById('form-pem-wilayah')) {
+                data.wilayahId = document.getElementById('form-pem-wilayah').value;
+            }
+            closeModal('modal-pembayaran');
+            Swal.fire({ title: 'Menyimpan & Upload Drive...', didOpen: () => Swal.showLoading(), allowOutsideClick: false });
+            try {
+                const res = await apiRequest('savePembayaran', { token: currentToken, data });
+                Swal.fire('Berhasil', res.message, 'success');
+                await loadPembayaran();
+                await refreshDashboardData();
+            } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+        }
+
+        async function verifyPembayaran(id, status) {
+            Swal.fire({ title: 'Memproses Verifikasi...', didOpen: () => Swal.showLoading(), allowOutsideClick: false });
+            try {
+                const res = await apiRequest('verifyPembayaran', { token: currentToken, id, status, catatan: 'Diverifikasi oleh Admin Pusat' });
+                Swal.fire('Berhasil', res.message, 'success');
+                await loadPembayaran();
+                await refreshDashboardData();
+            } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+        }
+
+        async function deletePembayaran(id) {
+            const conf = await Swal.fire({ title: 'Hapus pembayaran?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626' });
+            if (!conf.isConfirmed) return;
+            try {
+                const res = await apiRequest('deletePembayaran', { token: currentToken, id });
+                Swal.fire('Berhasil', res.message, 'success');
+                await loadPembayaran();
+                await refreshDashboardData();
+            } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+        }
+
+        async function loadIuran() {
+            try {
+                const result = await apiRequest('getIuranList', { token: currentToken });
+                const tbody = document.getElementById('table-iuran-body');
+                tbody.innerHTML = '';
+                const list = result.data || [];
+                sessionStorage.setItem('PGBP_IURAN', JSON.stringify(list));
+                if (!list.length) { tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">Tidak ada data iuran</td></tr>'; return; }
+                list.forEach(i => {
+                    tbody.innerHTML += `<tr class="hover:bg-slate-50">
+                        <td class="p-3 font-bold text-[#0A2540]">${esc(i.nama)}</td>
+                        <td class="p-3">Rp ${formatCurrency(i.nominal)}</td>
+                        <td class="p-3">${esc(i.periode || '-')}</td>
+                        <td class="p-3 text-right font-bold">Rp ${formatCurrency(i.target)}</td>
+                        <td class="p-3">${esc(i.status || 'Aktif')}</td>
+                        <td class="p-3 text-center space-x-1">
+                            <button onclick="editIuran('${esc(i.id)}')" class="text-blue-600 text-xs font-bold"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="deleteIuran('${esc(i.id)}')" class="text-red-600 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>`;
+                });
+            } catch (err) { Swal.fire('Error', err.message, 'error'); }
+        }
+
+        function openModalIuran() {
+            ['form-iur-id', 'form-iur-nama', 'form-iur-nominal', 'form-iur-periode', 'form-iur-target'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('modal-iuran').classList.remove('hidden');
+        }
+
+        function editIuran(id) {
+            const cachedIuran = JSON.parse(sessionStorage.getItem('PGBP_IURAN') || '[]');
+            const i = cachedIuran.find(x => String(x.id) === String(id));
+            if (i) {
+                document.getElementById('form-iur-id').value = i.id;
+                document.getElementById('form-iur-nama').value = i.nama;
+                document.getElementById('form-iur-nominal').value = i.nominal;
+                document.getElementById('form-iur-periode').value = i.periode;
+                document.getElementById('form-iur-target').value = i.target;
+            }
+            document.getElementById('modal-iuran').classList.remove('hidden');
+        }
+
+        async function saveIuranSubmit(e) {
+            e.preventDefault();
+            const data = {
+                id: document.getElementById('form-iur-id').value,
+                nama: document.getElementById('form-iur-nama').value,
+                nominal: document.getElementById('form-iur-nominal').value,
+                periode: document.getElementById('form-iur-periode').value,
+                target: document.getElementById('form-iur-target').value
+            };
+            closeModal('modal-iuran');
+            Swal.fire({ title: 'Menyimpan...', didOpen: () => Swal.showLoading(), allowOutsideClick: false });
+            try {
+                const res = await apiRequest('saveIuran', { token: currentToken, data });
+                Swal.fire('Berhasil', res.message, 'success');
+                await loadIuran();
+                await refreshDashboardData();
+            } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+        }
+
+        async function deleteIuran(id) {
+            const conf = await Swal.fire({ title: 'Hapus iuran?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626' });
+            if (!conf.isConfirmed) return;
+            try {
+                const res = await apiRequest('deleteIuran', { token: currentToken, id });
+                Swal.fire('Berhasil', res.message, 'success');
+                await loadIuran();
+                await refreshDashboardData();
+            } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+        }
+
+        async function loadPengumuman() {
+            try {
+                const result = await apiRequest('getPengumumanList', { token: currentToken });
+                const container = document.getElementById('container-pengumuman-cards');
+                container.innerHTML = '';
+                const list = result.data || [];
+                if (!list.length) { container.innerHTML = '<p class="text-slate-400 text-sm">Belum ada pengumuman</p>'; return; }
+                list.forEach(p => {
+                    container.innerHTML += `<div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                        ${p.gambarUrl ? '<img src="' + p.gambarUrl + '" class="w-full h-40 object-cover">' : '<div class="h-28 bg-[#0A2540] flex items-center justify-center text-gold font-bold">PGBP INFORMASI</div>'}
+                        <div class="p-4 space-y-2">
+                            <h4 class="font-bold text-[#0A2540] text-sm">${esc(p.judul)}</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">${esc(p.isi)}</p>
+                            <div class="pt-2 text-[10px] text-slate-400 border-t flex justify-between">
+                                <span>Oleh: ${esc(p.pembuat)}</span>
+                                <span>${fmtDate(p.createdAt)}</span>
+                            </div>
+                            ${currentUser && currentUser.role === 'admin_pusat' ? '<div class="pt-1 text-right"><button onclick="deletePengumuman(\'' + esc(p.id) + '\')" class="text-red-600 text-xs font-bold"><i class="fa-solid fa-trash"></i> Hapus</button></div>' : ''}
+                        </div>
+                    </div>`;
+                });
+            } catch (err) { Swal.fire('Error', err.message, 'error'); }
+        }
+
+        function openModalPengumuman() {
+            ['form-peng-id', 'form-peng-judul', 'form-peng-isi'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('modal-pengumuman').classList.remove('hidden');
+        }
+
+        async function savePengumumanSubmit(e) {
+            e.preventDefault();
+            const file = document.getElementById('form-peng-file').files[0];
+            const base64 = file ? await fileToBase64(file) : '';
+            const data = {
+                id: document.getElementById('form-peng-id').value,
+                judul: document.getElementById('form-peng-judul').value,
+                isi: document.getElementById('form-peng-isi').value,
+                gambarBase64: base64
+            };
+            closeModal('modal-pengumuman');
+            Swal.fire({ title: 'Menerbitkan...', didOpen: () => Swal.showLoading(), allowOutsideClick: false });
+            try {
+                const res = await apiRequest('savePengumuman', { token: currentToken, data });
+                Swal.fire('Berhasil', res.message, 'success');
+                await loadPengumuman();
+            } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+        }
+
+        async function deletePengumuman(id) {
+            const conf = await Swal.fire({ title: 'Hapus pengumuman?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626' });
+            if (!conf.isConfirmed) return;
+            try {
+                const res = await apiRequest('deletePengumuman', { token: currentToken, id });
+                Swal.fire('Berhasil', res.message, 'success');
+                await loadPengumuman();
+            } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+        }
+
+        async function loadLaporan() {
+            try {
+                const result = await apiRequest('getLaporanList', { token: currentToken });
+                cachedLaporan = Array.isArray(result.data) ? result.data : [];
+                sessionStorage.setItem('PGBP_LAPORAN', JSON.stringify(cachedLaporan));
+                renderLaporan();
+            } catch (err) { Swal.fire('Error', err.message, 'error'); }
+        }
+
+        function renderLaporan() {
+            const tbody = document.getElementById('table-laporan-body');
+            tbody.innerHTML = '';
+            if (!cachedLaporan.length) { tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">Tidak ada laporan</td></tr>'; return; }
+            cachedLaporan.forEach(l => {
+                tbody.innerHTML += `<tr class="hover:bg-slate-50">
+                    <td class="p-3 font-bold text-[#0A2540]">${esc(l.judul)}</td>
+                    <td class="p-3">${esc(l.jenis || '-')}</td>
+                    <td class="p-3">${esc(String(l.isi || '-').slice(0, 50))}</td>
+                    <td class="p-3">${l.fileUrl ? '<a href="' + l.fileUrl + '" target="_blank" class="text-blue-600 underline">Lihat</a>' : '-'}</td>
+                    <td class="p-3">${esc(l.status || 'Aktif')}</td>
+                    <td class="p-3 text-center space-x-1">
+                        <button onclick="editLaporan('${esc(l.id)}')" class="text-blue-600 text-xs font-bold"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="deleteLaporan('${esc(l.id)}')" class="text-red-600 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>`;
+            });
+        }
+
+        function exportLaporan() {
+            if (!cachedLaporan.length) {
+                Swal.fire('Info', 'Belum ada data laporan untuk diekspor.', 'info');
+                return;
+            }
+            const rows = cachedLaporan.map(l => [l.judul, l.jenis, l.isi, l.fileUrl, l.status]);
+            const header = ['Judul', 'Jenis', 'Isi', 'File', 'Status'];
+            const csvContent = [header, ...rows].map(e => e.map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'laporan_pgbp_' + new Date().toISOString().slice(0, 10) + '.csv';
+            link.click();
+            Swal.fire('Berhasil', 'Laporan berhasil diekspor.', 'success');
+        }
+
+        /* CETAK LAPORAN RESMI KOP PGBP (PDF & EXCEL) */
+        function generateOfficialReportData() {
+            const tahun = new Date().getFullYear();
+            const bulanNames = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+            ];
+            
+            const monthlyStats = bulanNames.map((bName, idx) => {
+                const monthNum = idx + 1;
+                const paymentsInMonth = (cachedPembayaran || []).filter(p => {
+                    const pMonth = parseInt(p.bulan, 10);
+                    return pMonth === monthNum && (p.status === 'Lunas' || p.status === 'Diverifikasi' || p.status === 'Selesai');
+                });
+                
+                const realisasi = paymentsInMonth.reduce((acc, curr) => acc + (Number(curr.nominal) || 0), 0);
+                
+                const totalGereja = (cachedJemaat && cachedJemaat.length) ? cachedJemaat.length : 4;
+                const totalJiwa = (cachedJemaat && cachedJemaat.length) ? cachedJemaat.reduce((a, c) => a + (Number(c.jumlahJiwa) || 400), 0) : 1600;
+                const iuranSeharusnya = totalJiwa * 1000;
+                const kepatuhan = iuranSeharusnya > 0 ? ((realisasi / iuranSeharusnya) * 100).toFixed(1) : '0.0';
+                
+                return {
+                    bulan: bName,
+                    gerejaTeredaftar: totalGereja,
+                    jumlahJiwa: totalJiwa,
+                    iuranSeharusnya: iuranSeharusnya,
+                    realisasi: realisasi,
+                    kepatuhan: kepatuhan
+                };
+            });
+
+            return { tahun, monthlyStats };
+        }
+
+        function cetakLaporanResmiPDF() {
+            const { tahun, monthlyStats } = generateOfficialReportData();
+            const todayStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            
+            let totalSeharusnya = 0;
+            let totalRealisasi = 0;
+            
+            let tableRowsHtml = '';
+            monthlyStats.forEach(m => {
+                totalSeharusnya += m.iuranSeharusnya;
+                totalRealisasi += m.realisasi;
+                const isLow = m.realisasi === 0 || Number(m.kepatuhan) < 50;
+                
+                tableRowsHtml += `
+                    <tr style="text-align: center; height: 26px;">
+                        <td style="border: 1px solid #94a3b8; padding: 6px; font-weight: bold; text-align: left;">${m.bulan}</td>
+                        <td style="border: 1px solid #94a3b8; padding: 6px;">${m.gerejaTeredaftar} Gereja</td>
+                        <td style="border: 1px solid #94a3b8; padding: 6px;">${m.jumlahJiwa.toLocaleString('id-ID')} Jiwa</td>
+                        <td style="border: 1px solid #94a3b8; padding: 6px;">Rp ${m.iuranSeharusnya.toLocaleString('id-ID')}</td>
+                        <td style="border: 1px solid #94a3b8; padding: 6px; font-weight: bold; color: ${isLow ? '#dc2626' : '#16a34a'};">Rp ${m.realisasi.toLocaleString('id-ID')}</td>
+                        <td style="border: 1px solid #94a3b8; padding: 6px; font-weight: bold; color: ${isLow ? '#dc2626' : '#16a34a'};">${m.kepatuhan}%</td>
+                    </tr>
+                `;
+            });
+
+            const totalKepatuhan = totalSeharusnya > 0 ? ((totalRealisasi / totalSeharusnya) * 100).toFixed(1) : '0.0';
+
+            const printHtml = `
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>Cetak Laporan Keuangan PGBP ${tahun}</title>
+                <style>
+                    @page { size: A4 portrait; margin: 12mm; }
+                    body { font-family: 'Arial', sans-serif; color: #0f172a; margin: 0; padding: 0; background: #fff; }
+                    .header-container { text-align: center; margin-bottom: 8px; position: relative; }
+                    .header-logo { position: absolute; left: 10px; top: 0px; width: 75px; height: 75px; object-fit: contain; }
+                    .header-title { font-size: 16px; font-weight: 900; color: #0A2540; margin: 0; letter-spacing: 0.5px; }
+                    .header-subtitle { font-size: 13px; font-weight: 800; color: #1e3a8a; margin: 2px 0; letter-spacing: 1px; }
+                    .header-meta { font-size: 9.5px; margin: 1.5px 0; color: #334155; }
+                    .header-report-title { font-size: 11px; font-weight: 800; margin-top: 6px; text-transform: uppercase; color: #0A2540; }
+                    .header-address { font-size: 8.5px; font-style: italic; color: #64748b; margin-top: 2px; }
+                    .divider-thick { border: none; border-top: 2.5px solid #0A2540; margin: 6px 0 2px 0; }
+                    .divider-thin { border: none; border-top: 1px solid #0A2540; margin: 0 0 16px 0; }
+                    
+                    .content-title { text-align: center; font-size: 12px; font-weight: 800; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.5px; color: #1e293b; }
+                    table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+                    th { border: 1px solid #64748b; background: #f1f5f9; padding: 8px; font-size: 9.5px; text-transform: uppercase; color: #334155; }
+                    td { font-size: 10px; }
+                    
+                    .signature-box { margin-top: 40px; display: flex; justify-content: space-between; font-size: 11px; }
+                    .signature-col { text-align: center; width: 220px; }
+                    .signature-space { height: 60px; }
+                </style>
+            </head>
+            <body>
+                <div class="header-container">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTwW95EoyAuLIQcvO9vAjAcHMII7OCADbgLXQmvzaDBEmKvOd42dcaS7aWU&s=10" class="header-logo" alt="Logo PGBP" />
+                    <div style="padding-left: 60px;">
+                        <div class="header-title">PERSEKUTUAN GEREJA-GEREJA BAPTIS PAPUA (PGBP)</div>
+                        <div class="header-subtitle">FELLOWSHIP OF BAPTIST CHURCHES OF PAPUA</div>
+                        <div class="header-meta">Terdaftar Ulang pada Kementerian AGAMA RI No:233 Tahun 2020</div>
+                        <div class="header-meta">Anggota: Baptist World Alliance (BWA), Asia Pacific Baptist Federation (APBF), Persekutuan Baptis Indonesia (PBI)</div>
+                        <div class="header-report-title">DAFTAR NAMA-NAMA GEREJA PERWILAYAH, IURAN WAJIB TAHUN ${tahun}</div>
+                        <div class="header-address">Alamat: Jln Bhayangkara Bukit Vimoh Kotaraja Luar | WWW.baptispapua.org | Email: baptispapuapgbp@yahoo.co.id</div>
+                    </div>
+                </div>
+                <div class="divider-thick"></div>
+                <div class="divider-thin"></div>
+
+                <div class="content-title">REKAPITULASI REALISASI SETORAN IURAN WAJIB NASIONAL</div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 18%;">BULAN PELAYANAN</th>
+                            <th style="width: 16%;">GEREJA TERDAFTAR</th>
+                            <th style="width: 18%;">JUMLAH JIWA PGBP</th>
+                            <th style="width: 22%;">IURAN SEHARUSNYA<br>(RP 1.000 / JIWA)</th>
+                            <th style="width: 16%;">PEMASUKAN REALISASI (RP)</th>
+                            <th style="width: 10%;">TINGKAT KEPATUHAN</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${tableRowsHtml}
+                    </tbody>
+                    <tfoot>
+                        <tr style="background: #f8fafc; font-weight: bold; text-align: center;">
+                            <td style="border: 1px solid #94a3b8; padding: 8px; text-align: left;">TOTAL REALISASI</td>
+                            <td style="border: 1px solid #94a3b8; padding: 8px;">-</td>
+                            <td style="border: 1px solid #94a3b8; padding: 8px;">-</td>
+                            <td style="border: 1px solid #94a3b8; padding: 8px;">Rp ${totalSeharusnya.toLocaleString('id-ID')}</td>
+                            <td style="border: 1px solid #94a3b8; padding: 8px; color: #16a34a;">Rp ${totalRealisasi.toLocaleString('id-ID')}</td>
+                            <td style="border: 1px solid #94a3b8; padding: 8px; color: #16a34a;">${totalKepatuhan}%</td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <div class="signature-box">
+                    <div class="signature-col">
+                        <p>Mengetahui,</p>
+                        <div class="signature-space"></div>
+                        <p style="font-weight: bold; text-decoration: underline;">Ketua Umum Badan Pengurus PGBP</p>
+                    </div>
+                    <div class="signature-col">
+                        <p>Jayapura, ${todayStr}</p>
+                        <div class="signature-space"></div>
+                        <p style="font-weight: bold; text-decoration: underline;">Bendahara Umum PGBP</p>
+                    </div>
+                </div>
+
+                <script>
+                    window.onload = function() {
+                        setTimeout(function() {
+                            window.print();
+                        }, 500);
+                    };
+                <\/script>
+            </body>
+            </html>
+            `;
+
+            const printWin = window.open('', '_blank');
+            if (!printWin) {
+                Swal.fire('Pop-up Diblokir', 'Mohon izinkan pop-up browser untuk mencetak PDF laporan.', 'warning');
+                return;
+            }
+            printWin.document.open();
+            printWin.document.write(printHtml);
+            printWin.document.close();
+        }
+
+        function exportOfficialExcel() {
+            const { tahun, monthlyStats } = generateOfficialReportData();
+            const todayStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            
+            let totalSeharusnya = 0;
+            let totalRealisasi = 0;
+
+            let excelRowsHtml = '';
+            monthlyStats.forEach(m => {
+                totalSeharusnya += m.iuranSeharusnya;
+                totalRealisasi += m.realisasi;
+                const isLow = m.realisasi === 0 || Number(m.kepatuhan) < 50;
+
+                excelRowsHtml += `
+                    <tr>
+                        <td style="border:1px solid #000; padding:5px; font-weight:bold;">${m.bulan}</td>
+                        <td style="border:1px solid #000; padding:5px; text-align:center;">${m.gerejaTeredaftar} Gereja</td>
+                        <td style="border:1px solid #000; padding:5px; text-align:center;">${m.jumlahJiwa} Jiwa</td>
+                        <td style="border:1px solid #000; padding:5px; text-align:right;">Rp ${m.iuranSeharusnya.toLocaleString('id-ID')}</td>
+                        <td style="border:1px solid #000; padding:5px; text-align:right; font-weight:bold; color:${isLow ? '#DC2626' : '#16A34A'};">Rp ${m.realisasi.toLocaleString('id-ID')}</td>
+                        <td style="border:1px solid #000; padding:5px; text-align:center; font-weight:bold; color:${isLow ? '#DC2626' : '#16A34A'};">${m.kepatuhan}%</td>
+                    </tr>
+                `;
+            });
+
+            const totalKepatuhan = totalSeharusnya > 0 ? ((totalRealisasi / totalSeharusnya) * 100).toFixed(1) : '0.0';
+
+            const excelTemplate = `
+            <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+            <head>
+                <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+                <!--[if gte mso 9]>
+                <xml>
+                    <x:ExcelWorkbook>
+                        <x:ExcelWorksheets>
+                            <x:ExcelWorksheet>
+                                <x:Name>Laporan Keuangan PGBP ${tahun}</x:Name>
+                                <x:WorksheetOptions>
+                                    <x:DisplayGridlines/>
+                                </x:WorksheetOptions>
+                            </x:ExcelWorksheet>
+                        </x:ExcelWorksheets>
+                    </x:ExcelWorkbook>
+                </xml>
+                <![endif]-->
+                <style>
+                    td, th { font-family: Arial, sans-serif; font-size: 11px; }
+                </style>
+            </head>
+            <body>
+                <table>
+                    <tr><td colspan="6" style="font-size:16px; font-weight:bold; text-align:center; color:#0A2540;">PERSEKUTUAN GEREJA-GEREJA BAPTIS PAPUA (PGBP)</td></tr>
+                    <tr><td colspan="6" style="font-size:13px; font-weight:bold; text-align:center; color:#173A63;">FELLOWSHIP OF BAPTIST CHURCHES OF PAPUA</td></tr>
+                    <tr><td colspan="6" style="font-size:10px; text-align:center;">Terdaftar Ulang pada Kementerian AGAMA RI No:233 Tahun 2020</td></tr>
+                    <tr><td colspan="6" style="font-size:10px; text-align:center;">Anggota: Baptist World Alliance (BWA), Asia Pacific Baptist Federation (APBF), Persekutuan Baptis Indonesia (PBI)</td></tr>
+                    <tr><td colspan="6" style="font-size:11px; font-weight:bold; text-align:center;">DAFTAR NAMA-NAMA GEREJA PERWILAYAH, IURAN WAJIB TAHUN ${tahun}</td></tr>
+                    <tr><td colspan="6" style="font-size:9px; font-style:italic; text-align:center;">Alamat: Jln Bhayangkara Bukit Vimoh Kotaraja Luar | WWW.baptispapua.org | Email: baptispapuapgbp@yahoo.co.id</td></tr>
+                    <tr><td colspan="6"></td></tr>
+                    <tr><td colspan="6" style="font-size:13px; font-weight:bold; text-align:center; background:#F1F5F9;">REKAPITULASI REALISASI SETORAN IURAN WAJIB NASIONAL</td></tr>
+                    <tr><td colspan="6"></td></tr>
+                    <tr style="background:#0A2540; color:#FFFFFF; font-weight:bold; text-align:center;">
+                        <th style="border:1px solid #000; padding:8px;">BULAN PELAYANAN</th>
+                        <th style="border:1px solid #000; padding:8px;">GEREJA TERDAFTAR</th>
+                        <th style="border:1px solid #000; padding:8px;">JUMLAH JIWA PGBP</th>
+                        <th style="border:1px solid #000; padding:8px;">IURAN SEHARUSNYA (RP 1.000 / JIWA)</th>
+                        <th style="border:1px solid #000; padding:8px;">PEMASUKAN REALISASI (RP)</th>
+                        <th style="border:1px solid #000; padding:8px;">TINGKAT KEPATUHAN</th>
+                    </tr>
+                    ${excelRowsHtml}
+                    <tr style="background:#F8FAFC; font-weight:bold;">
+                        <td style="border:1px solid #000; padding:8px;">TOTAL REALISASI</td>
+                        <td style="border:1px solid #000; padding:8px; text-align:center;">-</td>
+                        <td style="border:1px solid #000; padding:8px; text-align:center;">-</td>
+                        <td style="border:1px solid #000; padding:8px; text-align:right;">Rp ${totalSeharusnya.toLocaleString('id-ID')}</td>
+                        <td style="border:1px solid #000; padding:8px; text-align:right; color:#16A34A;">Rp ${totalRealisasi.toLocaleString('id-ID')}</td>
+                        <td style="border:1px solid #000; padding:8px; text-align:center; color:#16A34A;">${totalKepatuhan}%</td>
+                    </tr>
+                    <tr><td colspan="6"></td></tr>
+                    <tr><td colspan="6"></td></tr>
+                    <tr>
+                        <td colspan="3" style="text-align:center;">Mengetahui,<br><br><br><br><b>Ketua Umum Badan Pengurus PGBP</b></td>
+                        <td colspan="3" style="text-align:center;">Jayapura, ${todayStr}<br><br><br><br><b>Bendahara Umum PGBP</b></td>
+                    </tr>
+                </table>
+            </body>
+            </html>
+            `;
+
+            const blob = new Blob([excelTemplate], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Laporan_Keuangan_KopResmi_PGBP_${tahun}.xls`;
+            link.click();
+            Swal.fire('Berhasil', 'Berkas Excel Laporan Resmi PGBP berhasil didownload.', 'success');
+        }
+
+        function openModalLaporan() {
+            ['form-lap-id', 'form-lap-judul', 'form-lap-isi'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('form-lap-jenis').value = 'Bulanan';
+            document.getElementById('modal-laporan').classList.remove('hidden');
+        }
+
+        function editLaporan(id) {
+            const cachedLaporan = JSON.parse(sessionStorage.getItem('PGBP_LAPORAN') || '[]');
+            const l = cachedLaporan.find(x => String(x.id) === String(id));
+            if (l) {
+                document.getElementById('form-lap-id').value = l.id;
+                document.getElementById('form-lap-judul').value = l.judul;
+                document.getElementById('form-lap-jenis').value = l.jenis;
+                document.getElementById('form-lap-isi').value = l.isi;
+            }
+            document.getElementById('modal-laporan').classList.remove('hidden');
+        }
+
+        async function saveLaporanSubmit(e) {
+            e.preventDefault();
+            const file = document.getElementById('form-lap-file').files[0];
+            const base64 = file ? await fileToBase64(file) : '';
+            const data = {
+                id: document.getElementById('form-lap-id').value,
+                judul: document.getElementById('form-lap-judul').value,
+                jenis: document.getElementById('form-lap-jenis').value,
+                isi: document.getElementById('form-lap-isi').value,
+                fileBase64: base64
+            };
+            closeModal('modal-laporan');
+            Swal.fire({ title: 'Menyimpan...', didOpen: () => Swal.showLoading(), allowOutsideClick: false });
+            try {
+                const res = await apiRequest('saveLaporan', { token: currentToken, data });
+                Swal.fire('Berhasil', res.message, 'success');
+                await loadLaporan();
+            } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+        }
+
+        async function deleteLaporan(id) {
+            const conf = await Swal.fire({ title: 'Hapus laporan?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626' });
+            if (!conf.isConfirmed) return;
+            try {
+                const res = await apiRequest('deleteLaporan', { token: currentToken, id });
+                Swal.fire('Berhasil', res.message, 'success');
+                await loadLaporan();
+            } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+        }
+
+        async function loadNotifikasi() {
+            try {
+                const result = await apiRequest('getNotifikasiList', { token: currentToken });
+                const container = document.getElementById('container-notifikasi-list');
+                container.innerHTML = '';
+                const list = result.data || [];
+                if (!list.length) { container.innerHTML = '<div class="p-6 text-center text-slate-400 text-sm">Tidak ada notifikasi</div>'; return; }
+                list.forEach(n => {
+                    container.innerHTML += `<div class="p-4 flex space-x-3 items-start hover:bg-slate-50">
+                        <i class="fa-solid fa-bell text-gold mt-1"></i>
+                        <div class="flex-1">
+                            <p class="text-xs font-bold text-[#0A2540]">${esc(n.judul)}</p>
+                            <p class="text-xs text-slate-600 mt-0.5">${esc(n.pesan)}</p>
+                            <span class="text-[10px] text-slate-400 mt-1 block">${fmtDate(n.createdAt)}</span>
+                        </div>
+                        ${n.dibaca !== 'Dibaca' ? `<button onclick="markNotifRead('${esc(n.id)}')" class="text-[10px] text-blue-600 underline">Tandai dibaca</button>` : ''}
+                    </div>`;
+                });
+            } catch (err) { Swal.fire('Error', err.message, 'error'); }
+        }
+
+        async function markNotifRead(id) {
+            try {
+                await apiRequest('markNotificationRead', { token: currentToken, id });
+                await loadNotifikasi();
+            } catch (err) { Swal.fire('Error', err.message, 'error'); }
+        }
+
+        async function loadLog() {
+            try {
+                const result = await apiRequest('getLogList', { token: currentToken });
+                const tbody = document.getElementById('table-log-body');
+                tbody.innerHTML = '';
+                const list = result.data || [];
+                if (!list.length) { tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-slate-400">Tidak ada log</td></tr>'; return; }
+                list.forEach(l => {
+                    tbody.innerHTML += `<tr class="hover:bg-slate-50">
+                        <td class="p-3 text-slate-500">${fmtDate(l.timestamp)}</td>
+                        <td class="p-3 font-bold">${esc(l.username)}</td>
+                        <td class="p-3">${esc(l.role)}</td>
+                        <td class="p-3">${esc(l.aktivitas)}</td>
+                    </tr>`;
+                });
+            } catch (err) { Swal.fire('Error', err.message, 'error'); }
+        }
+
+        async function handleProfilUpdate(e) {
+            e.preventDefault();
+            const file = document.getElementById('profil-file-input').files[0];
+            const base64 = file ? await fileToBase64(file) : '';
+            const data = {
+                nama: document.getElementById('profil-nama').value,
+                phone: document.getElementById('profil-phone').value,
+                avatarBase64: base64
+            };
+            Swal.fire({ title: 'Memperbarui Profil...', didOpen: () => Swal.showLoading(), allowOutsideClick: false });
+            try {
+                const res = await apiRequest('updateProfil', { token: currentToken, data });
+                currentUser = res.data;
+                setupUserUI(currentUser);
+                Swal.fire('Berhasil', res.message, 'success');
+            } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+        }
+
+        async function handleChangePassword(e) {
+            e.preventDefault();
+            const oldP = document.getElementById('pass-old').value;
+            const newP = document.getElementById('pass-new').value;
+            Swal.fire({ title: 'Mengubah Password...', didOpen: () => Swal.showLoading(), allowOutsideClick: false });
+            try {
+                const res = await apiRequest('changePassword', { token: currentToken, oldPassword: oldP, newPassword: newP });
+                Swal.fire('Berhasil', res.message, 'success');
+                document.getElementById('pass-old').value = '';
+                document.getElementById('pass-new').value = '';
+            } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+        }
+
+        async function populateWilayahAutocomplete() {
+            try {
+                const result = await apiRequest('getWilayahList', { token: '' });
+                cachedWilayah = result.data || [];
+                renderRegisterAutocomplete('');
+            } catch (e) { }
+        }
+
+        function renderRegisterAutocomplete(query) {
+            const listEl = document.getElementById('reg-wilayah-list');
+            if (!listEl) return;
+            listEl.innerHTML = '';
+            const q = (query || '').toLowerCase();
+            const filtered = cachedWilayah.filter(w => String(w.namaWilayah).toLowerCase().includes(q) || String(w.kode).toLowerCase().includes(q));
+            if (!filtered.length) {
+                listEl.innerHTML = '<div class="autocomplete-item text-slate-400">Tidak ditemukan</div>';
+                listEl.classList.remove('hidden');
+                return;
+            }
+            filtered.forEach(w => {
+                const div = document.createElement('div');
+                div.className = 'autocomplete-item';
+                div.innerHTML = '<i class="fa-solid fa-map-location-dot text-gold mr-2"></i>' + esc(w.namaWilayah) + ' <span class="text-[10px] text-slate-400">(' + esc(w.kode) + ')</span>';
+                div.onclick = () => {
+                    document.getElementById('reg-wilayah-input').value = w.namaWilayah;
+                    document.getElementById('reg-wilayah-id').value = w.id;
+                    listEl.classList.add('hidden');
+                };
+                listEl.appendChild(div);
+            });
+            listEl.classList.remove('hidden');
+        }
+
+        function toggleNewWilayah() {
+            const box = document.getElementById('reg-new-wilayah-box');
+            const check = document.getElementById('reg-new-wilayah-check');
+            const input = document.getElementById('reg-wilayah-input');
+            const listEl = document.getElementById('reg-wilayah-list');
+            if (check.checked) {
+                box.classList.remove('hidden');
+                input.value = '';
+                document.getElementById('reg-wilayah-id').value = '';
+                input.setAttribute('placeholder', 'Buat wilayah baru...');
+                listEl.classList.add('hidden');
+            } else {
+                box.classList.add('hidden');
+                input.setAttribute('placeholder', '🔍 Ketik nama wilayah...');
+            }
+        }
+
+        async function populateWilayahSelects() {
+            const selects = ['form-jem-wilayah', 'form-pem-wilayah', 'form-iur-wilayah', 'form-lap-wilayah'];
+            selects.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.innerHTML = '<option value="">-- Pilih Wilayah --</option>';
+                cachedWilayah.forEach(w => {
+                    el.innerHTML += '<option value="' + esc(w.id) + '">' + esc(w.namaWilayah) + '</option>';
+                });
+            });
+        }
+
+        async function populateRoleFields() {
+            try {
+                const result = await apiRequest('getWilayahList', { token: currentToken });
+                cachedWilayah = result.data || [];
+                await populateWilayahSelects();
+            } catch (e) { }
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function togglePassVisibility(id) {
+            const input = document.getElementById(id);
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function esc(str) {
+            if (str === null || str === undefined) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+
+        function fmtDate(v) {
+            if (!v) return '-';
+            try {
+                const d = new Date(v);
+                if (isNaN(d.getTime())) return String(v);
+                return d.toLocaleDateString('id-ID', { year: 'numeric', month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            } catch (e) { return String(v); }
+        }
+
+        function formatCurrency(value) {
+            const number = Number(value || 0);
+            return number.toLocaleString('id-ID');
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', function () {
+            const regInput = document.getElementById('reg-wilayah-input');
+            if (regInput) {
+                regInput.addEventListener('focus', () => renderRegisterAutocomplete(regInput.value));
+                regInput.addEventListener('input', () => {
+                    if (!document.getElementById('reg-new-wilayah-check').checked) {
+                        renderRegisterAutocomplete(regInput.value);
+                    }
+                });
+                regInput.addEventListener('blur', () => {
+                    setTimeout(() => document.getElementById('reg-wilayah-list').classList.add('hidden'), 150);
+                });
+            }
+
+            populateWilayahAutocomplete();
+
+            if (currentToken) {
+                loadDashboardData();
+            } else {
+                showPage('login');
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "Aplikasi PGBP Monitoring Iuran Wajib",
+  "description": "Sistem Informasi PGBP untuk monitoring pelayanan, data jemaat, dan iuran wajib terintegrasi Google Sheets dan Google Drive.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
